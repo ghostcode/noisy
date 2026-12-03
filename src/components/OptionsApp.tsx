@@ -1,0 +1,105 @@
+import { ArrowSquareOut, Keyboard } from '@phosphor-icons/react'
+import { BrandMark } from './BrandMark'
+import { FavoritesPanel } from './FavoritesPanel'
+import { MasterBar } from './MasterBar'
+import { PlaylistPanel } from './PlaylistPanel'
+import { SoundGrid } from './SoundGrid'
+import { ThemeSwitcher } from './ThemeSwitcher'
+import { TimerPanel } from './TimerPanel'
+import { Visualizer } from './Visualizer'
+import { PLAYLISTS, findCombo } from '../data/playlists'
+import { useSoundStore } from '../store/useSoundStore'
+
+export function OptionsApp() {
+  const theme = useSoundStore((state) => state.theme)
+  const activeComboId = useSoundStore((state) => state.activeComboId)
+  const applyCombo = useSoundStore((state) => state.applyCombo)
+  const levels = useSoundStore((state) => state.levels)
+  const current = findCombo(activeComboId)
+  const activeCount = Object.keys(levels).length
+
+  return (
+    <div data-theme={theme} className="app-shell min-h-dvh">
+      <header className="border-b border-[var(--border)] bg-[var(--surface)]/70 backdrop-blur">
+        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-6 py-4">
+          <div className="flex items-center gap-3">
+            <BrandMark size={34} />
+            <div>
+              <h1 className="text-base font-semibold tracking-tight">noisy <span className="font-normal text-[var(--muted)]">/ 混音室</span></h1>
+              <p className="text-[11px] text-[var(--muted)]">把注意力交给你选择的声景</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-5">
+            <ThemeSwitcher showLabel />
+            <a
+              href="popup.html"
+              className="flex items-center gap-1 rounded-xl border border-[var(--border)] px-3 py-2 text-xs text-[var(--muted)] transition-colors hover:text-[var(--ink)]"
+            >
+              打开弹出层 <ArrowSquareOut size={13} />
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto grid max-w-[1400px] grid-cols-[220px_minmax(0,1fr)_300px] gap-5 px-6 py-6">
+        <aside className="space-y-4">
+          <div>
+            <h2 className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">快速进入</h2>
+            <nav className="space-y-1">
+              {PLAYLISTS.map((playlist) => (
+                <button
+                  key={playlist.id}
+                  type="button"
+                  onClick={() => applyCombo(playlist.combos[0], playlist.id)}
+                  className="group flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-left transition-colors hover:bg-[var(--surface)]"
+                >
+                  <span className="h-7 w-1 rounded-full" style={{ backgroundColor: playlist.color }} />
+                  <span className="min-w-0">
+                    <span className="block truncate text-xs font-medium">{playlist.name}</span>
+                    <span className="block truncate text-[10px] text-[var(--muted)]">{playlist.en}</span>
+                  </span>
+                </button>
+              ))}
+            </nav>
+          </div>
+
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
+            <div className="mb-2 flex items-center gap-2 text-xs font-medium">
+              <Keyboard size={15} /> 快捷键
+            </div>
+            <dl className="space-y-1.5 text-[11px] text-[var(--muted)]">
+              <div className="flex justify-between"><dt>打开混音室</dt><dd>Ctrl/⌘ + Shift + Y</dd></div>
+              <div className="flex justify-between"><dt>播放 / 暂停</dt><dd>Ctrl/⌘ + Shift + P</dd></div>
+            </dl>
+          </div>
+        </aside>
+
+        <main className="min-w-0 space-y-5">
+          <section className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5">
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <p className="text-[10px] uppercase tracking-[0.18em] text-[var(--muted)]">Now playing</p>
+                <h2 className="mt-1.5 truncate text-2xl font-semibold tracking-tight">
+                  {current?.combo.name ?? (activeCount ? '自由混音' : '选择一组声音开始')}
+                </h2>
+                <p className="mt-1 text-xs text-[var(--muted)]">
+                  {current ? `${current.playlist.name} · ${current.combo.description}` : '从右侧播放列表选择场景，或自行叠加声音'}
+                </p>
+              </div>
+              <MasterBar variant="full" />
+            </div>
+            <Visualizer className="mt-4 h-24 w-full" barWidth={4} gap={4} />
+          </section>
+
+          <PlaylistPanel variant="full" />
+          <SoundGrid variant="full" />
+        </main>
+
+        <aside className="space-y-5">
+          <TimerPanel variant="full" />
+          <FavoritesPanel />
+        </aside>
+      </div>
+    </div>
+  )
+}
