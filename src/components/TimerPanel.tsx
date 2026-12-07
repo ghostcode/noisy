@@ -138,7 +138,7 @@ export function TimerPanel({ variant = 'compact' }: Props) {
               onClick={() => updateTimer({ autoStart: !timer.autoStart })}
               className={`relative h-5 w-9 rounded-full transition-colors ${timer.autoStart ? 'bg-[var(--accent)]' : 'bg-[var(--track)]'}`}
             >
-              <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${timer.autoStart ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
+              <span className={`absolute left-0 top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${timer.autoStart ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
             </button>
           </div>
           <div className="flex items-center justify-between gap-3">
@@ -150,7 +150,7 @@ export function TimerPanel({ variant = 'compact' }: Props) {
               onClick={() => updateTimer({ showInTab: !timer.showInTab })}
               className={`relative h-5 w-9 rounded-full transition-colors ${timer.showInTab ? 'bg-[var(--accent)]' : 'bg-[var(--track)]'}`}
             >
-              <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${timer.showInTab ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
+              <span className={`absolute left-0 top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${timer.showInTab ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
             </button>
           </div>
           <button

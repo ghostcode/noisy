@@ -1,6 +1,7 @@
+import { SOUNDS } from './data/sounds'
 import { patchPersisted, readState } from './lib/storage'
 import { snapshotOf } from './lib/messaging'
-import type { AppState, OffscreenMessage, RuntimeMessage, TimerPhase, UiMessage } from './types'
+import type { AppState, OffscreenMessage, RuntimeMessage, SoundLevels, TimerPhase, UiMessage } from './types'
 
 const TIMER_ALARM = 'noisy-timer'
 const TITLE_ALARM = 'noisy-title'
@@ -47,6 +48,22 @@ async function syncOffscreen(state: AppState) {
   await toOffscreen({ type: 'OFFSCREEN_SYNC', payload: snapshotOf(state) })
 }
 
+/** 与 UI 一致：空混音时主动打开总播放会随机开一种真实录音 */
+function randomLevels(): SoundLevels {
+  const sound = SOUNDS[Math.floor(Math.random() * SOUNDS.length)]
+  return { [sound.id]: 60 } as SoundLevels
+}
+
+function openPlaybackPatch(state: AppState): Partial<AppState> {
+  if (Object.keys(state.levels ?? {}).length > 0) return { isPlaying: true }
+  return {
+    isPlaying: true,
+    levels: randomLevels(),
+    activeComboId: null,
+    activePlaylistId: null,
+  }
+}
+
 function minutesFor(phase: Exclude<TimerPhase, 'idle'>, state: AppState) {
   if (phase === 'focus') return state.timer.focusMinutes
   if (phase === 'shortBreak') return state.timer.breakMinutes
@@ -84,14 +101,17 @@ async function scheduleTimer(phase: Exclude<TimerPhase, 'idle'>) {
 async function stopTimer(resetPhase = false) {
   const state = await readState()
   await clearAlarm(TIMER_ALARM)
-  const remainingMs = state.timer.endAt ? Math.max(0, state.timer.endAt - Date.now()) : state.timer.remainingMs
+  const phase = state.timer.phase === 'idle' ? 'focus' : state.timer.phase
+  const remainingMs = resetPhase
+    ? minutesFor(phase, state) * 60_000
+    : state.timer.endAt ? Math.max(0, state.timer.endAt - Date.now()) : state.timer.remainingMs
   await patchPersisted({
     timer: {
       ...state.timer,
+      phase,
       running: false,
       endAt: null,
-      remainingMs: resetPhase ? state.timer.focusMinutes * 60_000 : remainingMs,
-      phase: resetPhase ? 'idle' : state.timer.phase,
+      remainingMs,
     },
   })
   await updateActionTitle()
@@ -167,8 +187,8 @@ async function handleMessage(message: RuntimeMessage) {
     }
     case 'BG_AUDIO_PLAY': {
       const state = await readState()
-      await patchPersisted({ isPlaying: true })
-      await syncOffscreen({ ...state, isPlaying: true })
+      const next = await patchPersisted(openPlaybackPatch(state))
+      await syncOffscreen(next)
       break
     }
     case 'BG_AUDIO_PAUSE': {
@@ -185,26 +205,38 @@ async function handleMessage(message: RuntimeMessage) {
       break
     case 'BG_TIMER_RESUME': {
       const state = await readState()
-      if (state.timer.remainingMs <= 0) {
-        await scheduleTimer(state.timer.phase === 'idle' ? 'focus' : state.timer.phase)
-        break
+      // 开启模式时随机开启一种声音：与 timer 同批写入，避免被后续同步覆盖
+      const extra: Partial<AppState> = {
+        isPlaying: true,
+        ...(uiMessage.audio
+          ? { levels: uiMessage.audio.levels, activeComboId: null, activePlaylistId: null }
+          : {}),
       }
-      const endAt = Date.now() + state.timer.remainingMs
-      await patchPersisted({ timer: { ...state.timer, running: true, endAt } })
-      await chrome.alarms.create(TIMER_ALARM, { when: endAt })
-      await chrome.alarms.create(TITLE_ALARM, { periodInMinutes: 1 })
+      const phase = state.timer.phase === 'idle' ? 'focus' : state.timer.phase
+      const durationMs = state.timer.remainingMs > 0
+        ? state.timer.remainingMs
+        : minutesFor(phase, state) * 60_000
+      const endAt = Date.now() + durationMs
+      await patchPersisted({
+        ...extra,
+        timer: { ...state.timer, phase, running: true, endAt, remainingMs: durationMs },
+      })
+      await createAlarm(TIMER_ALARM, { when: endAt })
+      await createAlarm(TITLE_ALARM, { periodInMinutes: 1 })
+      await updateActionTitle()
       break
     }
     case 'BG_TIMER_RESET': {
       const state = await readState()
+      const phase = state.timer.phase === 'idle' ? 'focus' : state.timer.phase
       await clearAlarm(TIMER_ALARM)
       await patchPersisted({
         timer: {
           ...state.timer,
-          phase: 'idle',
+          phase,
           running: false,
           endAt: null,
-          remainingMs: state.timer.focusMinutes * 60_000,
+          remainingMs: minutesFor(phase, state) * 60_000,
         },
       })
       await updateActionTitle()
@@ -220,6 +252,11 @@ async function handleMessage(message: RuntimeMessage) {
     case 'BG_TIMER_UPDATE': {
       const state = await readState()
       await patchPersisted({ timer: { ...state.timer, ...uiMessage.patch } })
+      // 当前阶段时长被改动：旧闹钟对应的结束时间已失效，清掉并刷新工具栏标题
+      if (uiMessage.resetCountdown) {
+        await clearAlarm(TIMER_ALARM)
+        await updateActionTitle()
+      }
       break
     }
     case 'BG_OPEN_OPTIONS':
@@ -244,9 +281,10 @@ chrome.commands?.onCommand?.addListener((command) => {
   if (command !== 'toggle-playback') return
   void (async () => {
     const state = await readState()
-    const isPlaying = !state.isPlaying
-    await patchPersisted({ isPlaying })
-    await syncOffscreen({ ...state, isPlaying })
+    const next = state.isPlaying
+      ? await patchPersisted({ isPlaying: false })
+      : await patchPersisted(openPlaybackPatch(state))
+    await syncOffscreen(next)
   })()
 })
 

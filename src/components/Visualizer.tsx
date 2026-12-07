@@ -45,12 +45,21 @@ export function Visualizer({ className = '', barWidth = 3, gap = 3 }: Props) {
       const totalWidth = count * barWidth + (count - 1) * actualGap
       const startX = (width - totalWidth) / 2
 
+      // 平滑状态数组需覆盖所有柱子；否则多出的下标会是 undefined，
+      // 与 0.78 相乘得到 NaN，导致后半段柱子完全不绘制（波形只占一半）。
+      if (current.current.length < count) {
+        current.current = Array.from({ length: count }, (_, i) => current.current[i] ?? 0)
+      }
+
       for (let i = 0; i < count; i += 1) {
         const sourceIndex = Math.floor((i / count) * target.current.length)
         const goal = target.current[sourceIndex] ?? 0
-        current.current[i] = current.current[i] * 0.78 + goal * 0.22
-        const value = current.current[i] ?? 0
-        const barHeight = Math.max(2, value * height * 0.92)
+        const prev = Number.isFinite(current.current[i]) ? current.current[i] : 0
+        current.current[i] = prev * 0.78 + goal * 0.22
+        const value = current.current[i]
+        // 保留基础高度，让整行都看得到波形；高频段不会缩成看不见的细线
+        const baseHeight = Math.max(3, height * 0.14)
+        const barHeight = Math.max(baseHeight, value * height * 0.92)
         const x = startX + i * (barWidth + actualGap)
         const y = height - barHeight
         ctx.globalAlpha = 0.34 + value * 0.66

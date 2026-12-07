@@ -1,24 +1,37 @@
 export type SoundId =
-  | 'rain'
-  | 'storm'
-  | 'wind'
-  | 'ocean'
-  | 'stream'
-  | 'forest'
-  | 'birds'
-  | 'night'
-  | 'fireplace'
-  | 'fan'
-  | 'white'
-  | 'pink'
-  | 'brown'
-  | 'cafe'
-  | 'train'
-  | 'keyboard'
+  | 'river' | 'waves' | 'campfire' | 'wind'
+  | 'howling-wind' | 'wind-in-trees' | 'waterfall' | 'walk-in-snow'
+  | 'walk-on-leaves' | 'walk-on-gravel' | 'droplets' | 'jungle'
+  | 'field' | 'lake' | 'light-rain' | 'heavy-rain'
+  | 'rain-on-car-roof' | 'rain-on-umbrella' | 'rain-on-tent' | 'rain-on-leaves'
+  | 'rain-on-raincoat' | 'rain-on-windowsill' | 'rain-on-wooden-house' | 'thunderstorm'
+  | 'rain-while-driving' | 'rain-on-empty-street' | 'drizzle' | 'rain-on-eaves'
+  | 'heavy-rain-on-glass' | 'birds' | 'seagulls' | 'crickets'
+  | 'wolf' | 'owl' | 'frog' | 'dog-barking'
+  | 'horse-gallop' | 'cat-purring' | 'crows' | 'whale'
+  | 'beehive' | 'woodpecker' | 'chickens' | 'cows'
+  | 'sheep' | 'highway' | 'road' | 'ambulance-siren'
+  | 'busy-street' | 'crowd' | 'traffic' | 'fireworks'
+  | 'cafe' | 'airport' | 'church' | 'temple'
+  | 'construction-site' | 'underwater' | 'crowded-bar' | 'night-village'
+  | 'subway-station' | 'office' | 'supermarket' | 'carousel'
+  | 'laboratory' | 'laundry-room' | 'restaurant' | 'library'
+  | 'kitchen' | 'train' | 'inside-a-train' | 'airplane'
+  | 'submarine' | 'sailboat' | 'rowing-boat' | 'keyboard'
+  | 'typewriter' | 'paper' | 'clock' | 'wind-chimes'
+  | 'singing-bowl' | 'ceiling-fan' | 'dryer' | 'slide-projector'
+  | 'boiling-water' | 'bubbles' | 'tuning-radio' | 'morse-code'
+  | 'washing-machine' | 'vinyl-effect' | 'windshield-wipers' | 'ear-cleaning-1'
+  | 'ear-cleaning-2' | 'guitar' | 'light-piano' | 'guzheng'
+  | 'elegant-piano' | 'meditation-harp' | 'daydream' | 'fan'
+  | 'white-noise' | 'pink-noise' | 'brown-noise' | 'study'
+  | 'eating-chips' | 'piano' | 'summer-night-insects' | 'rain-on-awning'
+  | 'light-rain-with-wind' | 'streaming-rain' | 'bright-rain' | 'rain-on-ceiling'
+  | 'dripping-eaves'
 
 export type SoundLevels = Partial<Record<SoundId, number>>
 
-export type SoundGroup = 'nature' | 'noise' | 'urban' | 'indoor'
+export type SoundGroup = 'nature' | 'rain' | 'animals' | 'urban' | 'places' | 'transport' | 'things' | 'noise'
 
 export type Tone = 'mint' | 'sky' | 'sand' | 'clay' | 'slate'
 
@@ -29,8 +42,12 @@ export interface SoundMeta {
   group: SoundGroup
   tone: Tone
   description: string
-  /** 该声音在满音量时的内部增益，用于不同声源之间的响度平衡 */
+  /** 本地音频路径（ogg） */
+  src: string
+  /** 响度归一化增益 */
   baseGain: number
+  /** 是否无缝循环 */
+  seamless: boolean
 }
 
 export interface Combo {
@@ -84,7 +101,6 @@ export interface AppState {
   oscillation: boolean
   theme: ThemeId
   timer: TimerState
-  /** 计时结束淡出期间，UI 不再重复下发暂停指令 */
   audioFadeUntil: number
 }
 
@@ -102,10 +118,10 @@ export type UiMessage =
   | { type: 'BG_AUDIO_PAUSE' }
   | { type: 'BG_TIMER_SELECT'; phase: Exclude<TimerPhase, 'idle'> }
   | { type: 'BG_TIMER_PAUSE' }
-  | { type: 'BG_TIMER_RESUME' }
+  | { type: 'BG_TIMER_RESUME'; audio?: { levels: SoundLevels } }
   | { type: 'BG_TIMER_RESET' }
   | { type: 'BG_TIMER_SKIP' }
-  | { type: 'BG_TIMER_UPDATE'; patch: Partial<TimerState> }
+  | { type: 'BG_TIMER_UPDATE'; patch: Partial<TimerState>; resetCountdown?: boolean }
   | { type: 'BG_OPEN_OPTIONS' }
 
 /** background -> offscreen */

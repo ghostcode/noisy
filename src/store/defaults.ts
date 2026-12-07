@@ -1,19 +1,20 @@
-import { DEFAULT_LEVELS } from '../data/playlists'
 import type { AppState } from '../types'
 
-export const STORAGE_KEY = 'noisy-state-v1'
+// v2：初始状态不再预置混音，也不预选任何播放列表/场景；计时默认停在「专注」阶段。
+export const STORAGE_KEY = 'noisy-state-v2'
+export const LEGACY_STORAGE_KEY = 'noisy-state-v1'
 
 export const DEFAULT_STATE: AppState = {
-  levels: { ...DEFAULT_LEVELS },
+  levels: {},
   masterVolume: 78,
   isPlaying: false,
-  activePlaylistId: 'deep-work',
+  activePlaylistId: null,
   activeComboId: null,
   favorites: [],
   oscillation: true,
   theme: 'sage',
   timer: {
-    phase: 'idle',
+    phase: 'focus',
     running: false,
     endAt: null,
     remainingMs: 25 * 60_000,
