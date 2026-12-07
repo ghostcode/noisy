@@ -261,84 +261,144 @@ export class AmbientEngine {
 
     switch (id) {
       case 'rain': {
-        const source = this.noiseSource('white')
-        const high = this.filterNode('highpass', 420)
-        const low = this.filterNode('lowpass', 6200)
+        // 宽而平的雨幕：白噪带通做嘶声，棕噪补低频雨幕厚度
+        const hiss = this.noiseSource('white')
+        const high = this.filterNode('highpass', 300)
+        const low = this.filterNode('lowpass', 8500)
+        const hissGain = this.gainNode(0.62)
+        hiss.connect(high).connect(low).connect(hissGain).connect(output)
         const body = this.noiseSource('brown')
-        const bodyLow = this.filterNode('lowpass', 320)
-        const bodyGain = this.gainNode(0.22)
-        const gain = this.gainNode(0.75)
-        source.connect(high).connect(low).connect(gain).connect(output)
+        const bodyLow = this.filterNode('lowpass', 280)
+        const bodyGain = this.gainNode(0.3)
         body.connect(bodyLow).connect(bodyGain).connect(output)
-        this.startNoise(source)
+        this.startNoise(hiss)
         this.startNoise(body)
-        layer.canceled.push(() => { source.stop(); body.stop() })
+        layer.canceled.push(() => { hiss.stop(); body.stop() })
+        this.repeat(layer, 380, 1100, () => {
+          this.burst(layer, {
+            color: 'white',
+            filter: 'bandpass',
+            freq: 1200 + Math.random() * 1800,
+            q: 1.1,
+            duration: 0.03,
+            gain: 0.05,
+            attack: 0.003,
+          })
+        })
         break
       }
       case 'storm': {
+        // 雨幕底噪 + 低频雷声，雷声只用滤波噪声，不用合成正弦波
         const rain = this.noiseSource('white')
-        const rainHigh = this.filterNode('highpass', 500)
-        const rainLow = this.filterNode('lowpass', 4200)
+        const rainHigh = this.filterNode('highpass', 350)
+        const rainLow = this.filterNode('lowpass', 5000)
         const rainGain = this.gainNode(0.2)
         rain.connect(rainHigh).connect(rainLow).connect(rainGain).connect(output)
+        const rumble = this.noiseSource('brown')
+        const rumbleLow = this.filterNode('lowpass', 200)
+        const rumbleGain = this.gainNode(0.2)
+        rumble.connect(rumbleLow).connect(rumbleGain).connect(output)
         this.startNoise(rain)
-        layer.canceled.push(() => rain.stop())
-        this.repeat(layer, 14000, 34000, () => {
-          this.burst(layer, { color: 'brown', filter: 'lowpass', freq: 95, q: 0.6, duration: 4.8, gain: 0.85, attack: 1.1, loop: true })
-          this.tone(layer, { freq: 46, endFreq: 32, duration: 3.6, gain: 0.22, delay: 0.4, type: 'sine' })
+        this.startNoise(rumble)
+        layer.canceled.push(() => { rain.stop(); rumble.stop() })
+        // 雷声约 5–12 秒一次，单次余音缩短，避免频繁触发后连成持续轰鸣
+        this.repeat(layer, 5000, 12000, () => {
+          this.burst(layer, { color: 'brown', filter: 'lowpass', freq: 110, q: 0.7, duration: 4.2, gain: 0.9, attack: 0.9 })
+          this.burst(layer, { color: 'brown', filter: 'lowpass', freq: 60, q: 0.6, duration: 5, gain: 0.45, attack: 1.4, delay: 0.25 })
         })
         break
       }
       case 'wind': {
+        // 粉噪主体 + 少量白噪高频气流，截止频率缓慢扫动
         const source = this.noiseSource('pink')
-        const low = this.filterNode('lowpass', 600, 0.8)
-        const gain = this.gainNode(0.5)
+        const low = this.filterNode('lowpass', 700, 0.7)
+        const gain = this.gainNode(0.42)
         source.connect(low).connect(gain).connect(output)
+        const air = this.noiseSource('white')
+        const airBand = this.filterNode('bandpass', 1800, 0.5)
+        const airGain = this.gainNode(0.1)
+        air.connect(airBand).connect(airGain).connect(output)
         this.startNoise(source)
-        const sweep = this.lfo(0.085, 180, 980, low.frequency)
-        const swell = this.lfo(0.06, 0.24, 0.68, gain.gain)
-        layer.canceled.push(() => { source.stop(); sweep.stop(); swell.stop() })
+        this.startNoise(air)
+        const sweep = this.lfo(0.08, 220, 1200, low.frequency)
+        const swell = this.lfo(0.055, 0.22, 0.62, gain.gain)
+        layer.canceled.push(() => { source.stop(); air.stop(); sweep.stop(); swell.stop() })
         break
       }
       case 'ocean': {
+        // 潮汐：粉噪带通 + 棕噪低频托底，缓慢涌动
         const source = this.noiseSource('pink')
-        const low = this.filterNode('lowpass', 820)
-        const high = this.filterNode('highpass', 140)
-        const gain = this.gainNode(0.5)
+        const high = this.filterNode('highpass', 90)
+        const low = this.filterNode('lowpass', 900)
+        const gain = this.gainNode(0.48)
         source.connect(high).connect(low).connect(gain).connect(output)
-        this.startNoise(source)
-        const swell = this.lfo(0.095, 0.12, 0.88, gain.gain)
-        const shift = this.lfo(0.07, 520, 1100, low.frequency)
-        layer.canceled.push(() => { source.stop(); swell.stop(); shift.stop() })
-        break
-      }
-      case 'stream': {
-        const source = this.noiseSource('white')
-        const band = this.filterNode('bandpass', 1150, 0.7)
-        const gain = this.gainNode(0.58)
         const body = this.noiseSource('brown')
-        const bodyLow = this.filterNode('lowpass', 380)
-        const bodyGain = this.gainNode(0.18)
-        source.connect(band).connect(gain).connect(output)
+        const bodyLow = this.filterNode('lowpass', 180)
+        const bodyGain = this.gainNode(0.15)
         body.connect(bodyLow).connect(bodyGain).connect(output)
         this.startNoise(source)
         this.startNoise(body)
-        this.repeat(layer, 240, 900, () => {
-          const freq = 580 + Math.random() * 900
-          this.tone(layer, { freq, endFreq: freq * 1.7, duration: 0.07, gain: 0.06 })
+        const swell = this.lfo(0.08, 0.1, 0.88, gain.gain)
+        const shift = this.lfo(0.06, 500, 1300, low.frequency)
+        layer.canceled.push(() => { source.stop(); body.stop(); swell.stop(); shift.stop() })
+        break
+      }
+      case 'stream': {
+        // 河流：中频水流 + 高频细碎水花 + 低频水体，加湍流起伏与气泡水滴
+        const source = this.noiseSource('white')
+        const band = this.filterNode('bandpass', 950, 0.6)
+        const gain = this.gainNode(0.28)
+        source.connect(band).connect(gain).connect(output)
+        const sparkle = this.noiseSource('white')
+        const sparkleBand = this.filterNode('bandpass', 2600, 0.9)
+        const sparkleGain = this.gainNode(0.1)
+        sparkle.connect(sparkleBand).connect(sparkleGain).connect(output)
+        const body = this.noiseSource('brown')
+        const bodyLow = this.filterNode('lowpass', 320)
+        const bodyGain = this.gainNode(0.14)
+        body.connect(bodyLow).connect(bodyGain).connect(output)
+        this.startNoise(source)
+        this.startNoise(sparkle)
+        this.startNoise(body)
+        // 水流频率与音量缓慢起伏，避免恒定嘶声；细碎水花也跟着闪动
+        const sweep = this.lfo(0.32, 760, 1260, band.frequency)
+        const swell = this.lfo(0.45, 0.38, 0.62, gain.gain)
+        const shimmer = this.lfo(0.9, 0.09, 0.24, sparkleGain.gain)
+        layer.canceled.push(() => {
+          source.stop(); sparkle.stop(); body.stop()
+          sweep.stop(); swell.stop(); shimmer.stop()
         })
-        layer.canceled.push(() => { source.stop(); body.stop() })
+        this.repeat(layer, 130, 420, () => {
+          // 清脆水滴：噪声爆发 + 上滑正弦，模拟气泡冒出水面
+          const freq = 1400 + Math.random() * 1800
+          this.burst(layer, {
+            color: 'white', filter: 'bandpass', freq, q: 1.6,
+            duration: 0.07, gain: 0.9, attack: 0.002,
+          })
+          if (Math.random() > 0.45) {
+            this.tone(layer, {
+              freq, endFreq: freq * 1.45, duration: 0.055,
+              gain: 0.1, type: 'sine', delay: 0.008,
+            })
+          }
+        })
         break
       }
       case 'forest': {
+        // 树叶摩擦 + 轻微风声，比纯粉噪更接近林间底噪
         const source = this.noiseSource('pink')
-        const low = this.filterNode('lowpass', 1500)
-        const gain = this.gainNode(0.34)
+        const low = this.filterNode('lowpass', 1800)
+        const gain = this.gainNode(0.3)
         source.connect(low).connect(gain).connect(output)
+        const leaves = this.noiseSource('white')
+        const leavesBand = this.filterNode('bandpass', 1900, 0.5)
+        const leavesGain = this.gainNode(0.08)
+        leaves.connect(leavesBand).connect(leavesGain).connect(output)
         this.startNoise(source)
-        const breeze = this.lfo(0.07, 0.18, 0.46, gain.gain)
-        layer.canceled.push(() => { source.stop(); breeze.stop() })
-        this.repeat(layer, 2600, 8000, () => this.birdCall(layer))
+        this.startNoise(leaves)
+        const breeze = this.lfo(0.07, 0.2, 0.44, gain.gain)
+        layer.canceled.push(() => { source.stop(); leaves.stop(); breeze.stop() })
+        this.repeat(layer, 3500, 9000, () => this.birdCall(layer))
         break
       }
       case 'birds': {
@@ -346,16 +406,22 @@ export class AmbientEngine {
         break
       }
       case 'night': {
+        // 夏夜底噪 + 蟋蟀三连音
         const source = this.noiseSource('pink')
-        const low = this.filterNode('lowpass', 280)
-        const gain = this.gainNode(0.4)
+        const low = this.filterNode('lowpass', 360)
+        const gain = this.gainNode(0.32)
         source.connect(low).connect(gain).connect(output)
+        const body = this.noiseSource('brown')
+        const bodyLow = this.filterNode('lowpass', 150)
+        const bodyGain = this.gainNode(0.12)
+        body.connect(bodyLow).connect(bodyGain).connect(output)
         this.startNoise(source)
-        layer.canceled.push(() => source.stop())
-        this.repeat(layer, 800, 2300, () => {
-          const freq = 3900 + Math.random() * 700
+        this.startNoise(body)
+        layer.canceled.push(() => { source.stop(); body.stop() })
+        this.repeat(layer, 700, 2000, () => {
+          const freq = 3800 + Math.random() * 900
           for (let i = 0; i < 3; i += 1) {
-            this.tone(layer, { freq, duration: 0.035, gain: 0.09, delay: i * 0.095, type: 'sine' })
+            this.tone(layer, { freq, duration: 0.04, gain: 0.12, delay: i * 0.095, type: 'sine' })
           }
         })
         break
@@ -381,18 +447,31 @@ export class AmbientEngine {
         break
       }
       case 'fan': {
+        // 风扇：低频气流 + 稳定电机嗡鸣，减弱慢速颤动
         const source = this.noiseSource('brown')
-        const low = this.filterNode('lowpass', 270)
-        const gain = this.gainNode(0.5)
+        const low = this.filterNode('lowpass', 320)
+        const gain = this.gainNode(0.4)
         source.connect(low).connect(gain).connect(output)
+        const air = this.noiseSource('pink')
+        const airBand = this.filterNode('bandpass', 450, 0.6)
+        const airGain = this.gainNode(0.18)
+        air.connect(airBand).connect(airGain).connect(output)
+        const hum = this.context.createOscillator()
+        hum.type = 'sine'
+        hum.frequency.value = 82
+        const humGain = this.gainNode(0.035)
+        hum.connect(humGain).connect(output)
         this.startNoise(source)
-        const tremolo = this.lfo(0.42, 0.36, 0.58, gain.gain)
-        layer.canceled.push(() => { source.stop(); tremolo.stop() })
+        this.startNoise(air)
+        hum.start()
+        const tremolo = this.lfo(0.3, 0.34, 0.48, gain.gain)
+        layer.canceled.push(() => { source.stop(); air.stop(); hum.stop(); tremolo.stop() })
         break
       }
       case 'white': {
+        // 全频段平坦白噪音，只保留极轻的高频柔化
         const source = this.noiseSource('white')
-        const low = this.filterNode('lowpass', 12000)
+        const low = this.filterNode('lowpass', 18000)
         const gain = this.gainNode(0.5)
         source.connect(low).connect(gain).connect(output)
         this.startNoise(source)
@@ -408,8 +487,9 @@ export class AmbientEngine {
         break
       }
       case 'brown': {
+        // 棕噪音：保留更多中低频厚度，不过度闷
         const source = this.noiseSource('brown')
-        const low = this.filterNode('lowpass', 520)
+        const low = this.filterNode('lowpass', 800)
         const gain = this.gainNode(0.6)
         source.connect(low).connect(gain).connect(output)
         this.startNoise(source)
@@ -417,62 +497,107 @@ export class AmbientEngine {
         break
       }
       case 'cafe': {
+        // 房间底噪：压低并收窄，避免像海浪一样缓慢涌动
         const rumble = this.noiseSource('brown')
-        const low = this.filterNode('lowpass', 620)
-        const rumbleGain = this.gainNode(0.38)
+        const low = this.filterNode('lowpass', 420)
+        const rumbleGain = this.gainNode(0.3)
         rumble.connect(low).connect(rumbleGain).connect(output)
-        const murmur = this.noiseSource('pink')
-        const band = this.filterNode('bandpass', 520, 0.7)
-        const murmurGain = this.gainNode(0.22)
-        murmur.connect(band).connect(murmurGain).connect(output)
         this.startNoise(rumble)
-        this.startNoise(murmur)
-        const waves = this.lfo(0.28, 0.1, 0.34, murmurGain.gain)
-        layer.canceled.push(() => { rumble.stop(); murmur.stop(); waves.stop() })
-        this.repeat(layer, 6000, 17000, () => {
-          this.tone(layer, { freq: 2100, duration: 0.25, gain: 0.07, type: 'sine' })
-          this.tone(layer, { freq: 2950, duration: 0.18, gain: 0.045, delay: 0.03 })
+
+        // 多层人声频段，用接近说话节奏的 2–5Hz 起伏代替慢速 waves
+        const voices = [
+          { freq: 420, q: 1.4, gain: 0.24, rate: 2.1 },
+          { freq: 850, q: 1.6, gain: 0.2, rate: 3.4 },
+          { freq: 1500, q: 1.8, gain: 0.16, rate: 4.7 },
+        ]
+        const voiceNodes: Array<AudioBufferSourceNode | OscillatorNode> = [rumble]
+        voices.forEach((voice) => {
+          const source = this.noiseSource('pink')
+          const band = this.filterNode('bandpass', voice.freq, voice.q)
+          const gain = this.gainNode(voice.gain * 0.5)
+          source.connect(band).connect(gain).connect(output)
+          this.startNoise(source)
+          voiceNodes.push(source, this.lfo(voice.rate, voice.gain * 0.12, voice.gain, gain.gain))
+        })
+        layer.canceled.push(() => voiceNodes.forEach((node) => node.stop()))
+
+        // 更频繁的杯碟碰撞声，提供明确的咖啡馆线索
+        this.repeat(layer, 2200, 6200, () => {
+          const base = 1700 + Math.random() * 900
+          this.tone(layer, { freq: base, duration: 0.16, gain: 0.16, type: 'sine' })
+          this.tone(layer, { freq: base * 1.5, duration: 0.1, gain: 0.08, delay: 0.012 })
+          if (Math.random() > 0.6) {
+            this.burst(layer, {
+              color: 'white',
+              filter: 'highpass',
+              freq: 2600,
+              duration: 0.03,
+              gain: 0.14,
+              attack: 0.002,
+              delay: 0.02,
+            })
+          }
         })
         break
       }
       case 'train': {
+        // 老式列车：行进隆隆声 + 沉重的“哐嘡”过轨撞击
         const source = this.noiseSource('brown')
-        const low = this.filterNode('lowpass', 300)
-        const gain = this.gainNode(0.58)
+        const low = this.filterNode('lowpass', 220)
+        const gain = this.gainNode(0.28)
         source.connect(low).connect(gain).connect(output)
+        const air = this.noiseSource('pink')
+        const airBand = this.filterNode('bandpass', 420, 0.5)
+        const airGain = this.gainNode(0.07)
+        air.connect(airBand).connect(airGain).connect(output)
         this.startNoise(source)
-        layer.canceled.push(() => source.stop())
-        this.repeat(layer, 480, 860, () => {
+        this.startNoise(air)
+        layer.canceled.push(() => { source.stop(); air.stop() })
+        // 慢速列车节奏，约 1 秒一对；“哐”是低频闷撞，“嘡”是中频金属回弹
+        this.repeat(layer, 980, 1080, () => {
+          // 哐：棕噪闷撞 + 低频车体震动
           this.burst(layer, {
-            color: 'white',
-            filter: 'bandpass',
-            freq: 900 + Math.random() * 700,
-            q: 1.4,
-            duration: 0.055,
-            gain: 0.16 + Math.random() * 0.08,
-            attack: 0.005,
+            color: 'brown', filter: 'lowpass', freq: 190, q: 0.7,
+            duration: 0.16, gain: 1.1, attack: 0.004,
+          })
+          this.tone(layer, {
+            freq: 130, endFreq: 60, duration: 0.14, gain: 0.5, type: 'triangle',
+          })
+          // 嘡：金属回弹 + 短暂金属泛音余韵
+          this.burst(layer, {
+            color: 'white', filter: 'bandpass', freq: 480, q: 1.8,
+            duration: 0.18, gain: 0.6, attack: 0.004, delay: 0.26,
+          })
+          this.tone(layer, {
+            freq: 210, endFreq: 120, duration: 0.12, gain: 0.28, delay: 0.26, type: 'triangle',
+          })
+          this.burst(layer, {
+            color: 'white', filter: 'bandpass', freq: 1100, q: 3,
+            duration: 0.34, gain: 0.16, attack: 0.02, delay: 0.27,
           })
         })
         break
       }
       case 'keyboard': {
         this.repeat(layer, 170, 650, () => {
+          // 短促的高频敲击 + 一点低频键帽厚度，避免只剩几乎听不见的咔嗒
           this.burst(layer, {
             color: 'white',
             filter: 'highpass',
-            freq: 2400,
-            duration: 0.022,
-            gain: 0.16,
-            attack: 0.003,
+            freq: 2000,
+            duration: 0.055,
+            gain: 0.7,
+            attack: 0.002,
           })
+          this.tone(layer, { freq: 170, endFreq: 90, duration: 0.05, gain: 0.18, type: 'triangle' })
           if (Math.random() > 0.7) {
             this.burst(layer, {
               color: 'white',
               filter: 'highpass',
-              freq: 2600,
-              duration: 0.02,
-              gain: 0.12,
-              attack: 0.003,
+              freq: 2200,
+              duration: 0.05,
+              gain: 0.45,
+              attack: 0.002,
               delay: 0.08,
             })
           }

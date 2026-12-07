@@ -34,7 +34,7 @@ export function SoundCard({ sound, level, variant = 'compact', onToggle, onLevel
             onToggle()
           }
         }}
-        className={`flex cursor-pointer items-center rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${compact ? 'w-full flex-col gap-1.5' : 'min-w-0 flex-1 text-left'}`}
+        className={`flex cursor-pointer items-center rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${compact ? 'w-full flex-col gap-1.5' : 'flex min-w-0 flex-1 items-center gap-4 text-left'}`}
       >
         <span
           className={`flex items-center justify-center rounded-xl transition-all duration-200 ${compact ? 'h-9 w-9' : 'h-10 w-10 shrink-0'} ${
