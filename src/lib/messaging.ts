@@ -1,4 +1,5 @@
 import { isExtension } from './storage'
+import { localEngine, syncLocalAudio } from './audioBridge'
 import type { AppState, AudioSnapshot, RuntimeMessage, UiMessage } from '../types'
 
 function canSendMessage(): boolean {
@@ -24,10 +25,16 @@ export function snapshotOf(state: AppState): AudioSnapshot {
 }
 
 export function syncAudio(state: AppState) {
-  sendToBackground({ type: 'BG_AUDIO_SYNC', payload: snapshotOf(state) })
+  const snapshot = snapshotOf(state)
+  // 网页版没有 background / offscreen，直接驱动主线程引擎
+  if (!isExtension) {
+    syncLocalAudio(snapshot)
+    return
+  }
+  sendToBackground({ type: 'BG_AUDIO_SYNC', payload: snapshot })
 }
 
-/** 频谱数据订阅；本地预览时生成一段演示波形 */
+/** 频谱数据订阅：扩展走消息，网页版直接订阅主线程引擎 */
 export function subscribeMeters(listener: (bands: number[]) => void): () => void {
   const onMessage = typeof chrome === 'undefined' ? undefined : chrome.runtime?.onMessage
   if (isExtension && onMessage && typeof onMessage.addListener === 'function') {
@@ -38,6 +45,13 @@ export function subscribeMeters(listener: (bands: number[]) => void): () => void
     return () => onMessage.removeListener(handler)
   }
 
+  const engine = localEngine()
+  if (engine) {
+    engine.setBandListener(listener)
+    return () => engine.setBandListener(null)
+  }
+
+  // 兜底：无法创建引擎时给一段演示波形，避免可视化空白
   let frame = 0
   let tick = 0
   const draw = () => {

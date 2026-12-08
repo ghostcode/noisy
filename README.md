@@ -1,10 +1,15 @@
 # noisy · 白噪音混音室
 
-一个参考 [Noisli](https://www.noisli.com/playlists) 场景化播放列表思路的 Chrome 扩展，内置 [XMSLEEP](https://github.com/Tosencen/XMSLEEP) 开源项目的 **113 种真实环境音录音**。声音资源随扩展本地打包，不联网、完全离线可用。
+一个参考 [Noisli](https://www.noisli.com/playlists) 场景化播放列表思路的白噪音应用，内置 [XMSLEEP](https://github.com/Tosencen/XMSLEEP) 开源项目的 **113 种真实环境音录音**。
+
+同一套代码可产出两种形态：
+
+- **Chrome 扩展（MV3）**：声音随扩展本地打包，完全离线可用，支持工具栏倒计时与系统通知。
+- **网页版**：直接部署到 Vercel 等静态托管，浏览器打开即用，音频在主线程播放。
+
+![网页版界面](noisy-web.png)
 
 ![弹出层界面](noisy-popup.png)
-
-![完整版界面](noisy-preview.png)
 
 ## 功能
 
@@ -13,10 +18,10 @@
 - **自由混音**：每层声音独立音量、主音量、Oscillation 缓慢起伏；按实测响度归一化，各声音音量平衡。
 - **场景播放列表**：深度专注、睡眠仪式、自然疗愈、写作心流、城市漫游、短暂重启，共 6 组，每组 3 个预设 Combo，一键替换整套混音。
 - **收藏**：保存当前混音，最多 12 组。
-- **实时可视化**：offscreen 音频层通过 `AnalyserNode` 输出 32 段频谱，UI 用 Canvas 实时绘制。
-- **番茄钟**：专注 / 短休 / 长休，默认停止、手动点「开始」才计时；可选自动进入下一阶段；结束前 4.2 秒声音渐隐并播放提示音，工具栏图标显示剩余时间。
+- **实时可视化**：32 段频谱驱动 Canvas 波形；扩展由 offscreen 音频层上报，网页版直接分析主线程音频图。
+- **番茄钟**：专注 / 短休 / 长休，默认选中「专注」、手动点「开始」才计时；可选自动进入下一阶段；结束前 4.2 秒声音渐隐并播放提示音。扩展额外支持工具栏图标显示剩余时间与系统通知。
 - **4 套主题**：苔绿、暮紫、海蓝、暖砂。
-- **键盘快捷键**：`Ctrl/⌘ + Shift + Y` 打开混音室，`Ctrl/⌘ + Shift + P` 播放 / 暂停。
+- **键盘快捷键（仅扩展）**：`Ctrl/⌘ + Shift + Y` 打开混音室，`Ctrl/⌘ + Shift + P` 播放 / 暂停。
 
 ## 技术栈
 
@@ -25,24 +30,66 @@
 | 扩展 | Chrome Extension Manifest V3 |
 | 前端 | React 19 + TypeScript + Vite 7 |
 | 样式 | Tailwind CSS v4 |
-| 状态 | Zustand + `chrome.storage.local`（普通浏览器降级到 `localStorage`） |
+| 状态 | Zustand + `chrome.storage.local`（网页版降级到 `localStorage`） |
 | 动效 / 图标 | Framer Motion + Phosphor Icons |
-| 音频 | HTMLAudioElement + Web Audio (`MediaElementSource`)，播放 XMSLEEP 的 113 种 ogg 录音（约 120MB，本地打包） |
+| 音频 | HTMLAudioElement + Web Audio (`MediaElementSource`)，播放 XMSLEEP 的 113 种 ogg 录音（约 120MB） |
 
-## 快速开始
-
-需要 Node.js 20.19+（推荐 22+）。
+## 两种构建
 
 ```bash
 npm install
-npm run build
+
+npm run build:ext   # → dist/       Chrome 扩展
+npm run build:web   # → dist-web/   网页版
 ```
 
-构建产物在 `dist/`。在 Chrome 中加载：
+扩展与网页共用组件、状态与混音引擎，差异只在运行位置：
+
+| | Chrome 扩展 | 网页版 |
+| --- | --- | --- |
+| 音频运行位置 | offscreen 文档（`src/offscreen.ts`） | 页面主线程（`src/lib/audioBridge.ts`） |
+| 状态存储 | `chrome.storage.local` | `localStorage` |
+| 关闭页面后继续播放 | 支持 | 不支持 |
+| 快捷键 / 工具栏倒计时 / 系统通知 | 支持 | 不显示 |
+| 计时到点 | `chrome.alarms` + 通知 + 渐隐提示音 | 页面内停止计时并暂停声音 |
+
+### 加载扩展
+
+`npm run build:ext` 后：
 
 1. 打开 `chrome://extensions`
 2. 开启右上角「开发者模式」
 3. 点击「加载已解压的扩展程序」，选择项目里的 `dist/` 目录
+
+### 部署到 Vercel
+
+仓库已包含 `vercel.json`：构建命令 `npm run build:web`，产物目录 `dist-web`。
+
+> **重要**：音频共约 120MB，而 Vercel Hobby 计划用 CLI 部署时源文件上限为 **100MB**。因此有两种部署方式。
+
+**方式一：音频随包（用 Git 集成部署）**
+
+把仓库连接到 Vercel，构建产物会包含 `dist-web/audio`（121MB）。适合直接连 Git 仓库自动部署；不要用 CLI 上传这种大产物。
+
+**方式二：音频外置（推荐，CLI / Git 都稳定）**
+
+1. 把 `public/audio` 上传到任意可公开访问的静态托管或 CDN（Cloudflare R2、对象存储、jsDelivr 等）。
+2. 在 Vercel 项目的环境变量里设置：
+   - `SKIP_AUDIO=1` —— 构建时不再拷贝本地音频
+   - `VITE_AUDIO_BASE=https://你的域名/audio` —— 指向 audio 目录本身
+3. 重新部署，产物约 **0.7MB**。
+
+本地验证：
+
+```bash
+# macOS / Linux
+SKIP_AUDIO=1 VITE_AUDIO_BASE=https://cdn.example.com/audio npm run build:web
+
+# Windows PowerShell
+$env:SKIP_AUDIO=1; $env:VITE_AUDIO_BASE="https://cdn.example.com/audio"; npm run build:web
+```
+
+`VITE_AUDIO_BASE` 只影响网页版；扩展内始终通过 `chrome.runtime.getURL` 读取随包音频。
 
 ### 开发模式
 
@@ -50,12 +97,11 @@ npm run build
 npm run dev
 ```
 
-Vite 会启动本地服务器。可以直接在浏览器里打开以下页面预览，不需要安装扩展：
-
-- `http://localhost:5173/preview.html` — 完整版界面
+- `http://localhost:5173/` — 网页版（含真实音频播放与频谱）
 - `http://localhost:5173/popup.html` — 弹出层界面
+- `http://localhost:5173/options.html` — 扩展设置页界面
 
-普通浏览器环境下没有 `chrome.*` API，状态会自动降级到 `localStorage`，频谱会生成演示波形。
+普通浏览器环境下没有 `chrome.*` API，状态会自动降级到 `localStorage`，音频由主线程引擎播放。
 
 ### 可用脚本
 
@@ -63,8 +109,11 @@ Vite 会启动本地服务器。可以直接在浏览器里打开以下页面预
 | --- | --- |
 | `npm run dev` | 启动 Vite 开发服务器 |
 | `npm run typecheck` | 仅运行 TypeScript 类型检查 |
-| `npm run build` | 类型检查 + 多入口生产构建 |
-| `npm run preview` | 预览生产构建产物 |
+| `npm run build` | 等同 `build:ext` |
+| `npm run build:ext` | 类型检查 + Chrome 扩展构建（`dist/`） |
+| `npm run build:web` | 类型检查 + 网页版构建（`dist-web/`） |
+| `npm run preview` | 预览扩展产物 |
+| `npm run preview:web` | 预览网页版产物 |
 
 图标由 `scripts/generate_icons.py` 生成，纯 Python 标准库、无第三方依赖。
 
@@ -72,32 +121,37 @@ Vite 会启动本地服务器。可以直接在浏览器里打开以下页面预
 
 ```text
 .
-├── public/manifest.json        # MV3 清单、权限、快捷键
+├── public/manifest.json        # 扩展 MV3 清单、权限、快捷键
 ├── public/audio/               # 113 种 ogg 音频（按 8 类分目录，约 120MB）
+├── index.html                  # 网页版入口
 ├── popup.html / options.html   # 扩展入口页面
 ├── offscreen.html              # 承载持续音频播放的 offscreen 文档
-├── preview.html                # 本地完整版预览页
+├── vercel.json                 # Vercel 构建与缓存配置
 ├── scripts/generate_icons.py   # 图标生成器
 └── src/
-    ├── audio/engine.ts         # 113 种真实录音的混音引擎（独立音量、渐入渐出、Oscillation、频谱）
+    ├── audio/engine.ts         # 混音引擎（独立音量、渐入渐出、Oscillation、频谱）
+    ├── lib/audioBridge.ts      # 网页版主线程引擎单例
     ├── background.ts           # service worker：offscreen 生命周期、alarms、通知、快捷键
-    ├── offscreen.ts            # offscreen 音频层与频谱上报
+    ├── offscreen.ts            # 扩展的 offscreen 音频层与频谱上报
+    ├── web.tsx                 # 网页版入口脚本
     ├── components/             # 界面组件（声音网格、播放列表、计时器、主题切换等）
     ├── data/                   # 声音元信息与场景播放列表
     ├── hooks/                  # 倒计时 hook
-    ├── lib/                    # 存储、消息通信封装
+    ├── lib/                    # 存储、消息通信、音频桥接
     ├── store/                  # Zustand store 与默认状态
     └── styles.css              # 主题变量与全局样式
 ```
 
 ## 实现要点
 
-- **为什么用 offscreen document**：MV3 的 service worker 会被回收，无法承载持续的音频上下文；音频实际运行在 offscreen 文档中，service worker 只负责生命周期与定时器。
-- **声音如何产生**：每个声音用一个 `HTMLAudioElement` 循环播放本地 ogg 文件，经 `MediaElementSource` 接入 Web Audio 图；各层有独立 gain，共用 master gain 与压缩器链路，并通过 `AnalyserNode` 输出频谱。
+- **为什么用 offscreen document**：MV3 的 service worker 会被回收，无法承载持续的音频上下文；扩展里音频实际运行在 offscreen 文档中，service worker 只负责生命周期与定时器。
+- **网页版怎么发声**：没有 offscreen 与 service worker，`audioBridge` 在页面主线程创建同一个 `AmbientEngine`；`syncAudio` 在非扩展环境直接驱动引擎，扩展环境则转发给后台。
+- **声音如何产生**：每个声音用一个 `HTMLAudioElement` 循环播放 ogg 文件，经 `MediaElementSource` 接入 Web Audio 图；各层有独立 gain，共用 master gain 与压缩器链路，并通过 `AnalyserNode` 输出频谱。
+- **音频地址解析**：扩展用 `chrome.runtime.getURL`；网页版默认同源 `/audio`，可通过 `VITE_AUDIO_BASE` 指向 CDN。
 - **响度归一化**：逐一解码 113 个音频并计算 RMS，以中位数为目标生成每层的基础增益（0.18–4.5），避免不同录音响度差异过大；实测原始 RMS 相差约 200 倍。
 - **声音来源与许可**：音频来自 [XMSLEEP](https://github.com/Tosencen/XMSLEEP) 开源项目，遵循其声明的 MIT / CC0 / Pixabay Content License 等许可。
-- **状态同步**：popup、options 与后台通过 `chrome.storage.local` 的 `onChanged` 事件同步；所有 `chrome.*` 调用都做了能力检测，缺少 API 时降级到普通浏览器预览模式。
-- **计时器**：`chrome.alarms` 负责到点触发，因此即使 popup 关闭也能继续计时；切换阶段默认不启动，需点「开始」。
+- **状态同步**：扩展内 popup、options 与后台通过 `chrome.storage.local` 的 `onChanged` 事件同步；网页版直接使用 `localStorage`。
+- **计时器**：扩展用 `chrome.alarms` 到点触发，即使 popup 关闭也能继续；网页版由页面内的倒计时检测到点后停止计时并暂停声音。切换阶段默认不启动，需点「开始」。
 
 ## 权限说明
 

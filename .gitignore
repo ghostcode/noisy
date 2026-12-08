@@ -1,4 +1,6 @@
 /.playwright-cli
 /dist
+/dist-web
+/.vercel
 /node_modules
 /.workbuddy

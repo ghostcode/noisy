@@ -1,5 +1,7 @@
+import { useEffect } from 'react'
 import { ArrowCounterClockwise, Pause, Play, SkipForward } from '@phosphor-icons/react'
 import { useCountdown } from '../hooks/useCountdown'
+import { isExtension } from '../lib/storage'
 import { useSoundStore } from '../store/useSoundStore'
 import type { TimerPhase } from '../types'
 
@@ -21,6 +23,7 @@ export function TimerPanel({ variant = 'compact' }: Props) {
   const resetTimer = useSoundStore((state) => state.resetTimer)
   const skipTimer = useSoundStore((state) => state.skipTimer)
   const updateTimer = useSoundStore((state) => state.updateTimer)
+  const pauseAudio = useSoundStore((state) => state.pause)
 
   const { label, remaining } = useCountdown(timer.endAt, timer.running, timer.remainingMs)
   const durationMs = (timer.phase === 'focus'
@@ -32,6 +35,13 @@ export function TimerPanel({ variant = 'compact' }: Props) {
   const circumference = 2 * Math.PI * 42
   const full = variant === 'full'
   const fresh = !timer.running && Math.abs(remaining - durationMs) < 1000
+
+  // 网页版没有 background 的 alarms 与通知：到点就地停止计时并暂停声音
+  useEffect(() => {
+    if (isExtension || !timer.running || remaining > 0) return
+    pauseTimer()
+    pauseAudio()
+  }, [isExtension, timer.running, remaining, pauseTimer, pauseAudio])
 
   return (
     <section className={full ? 'rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5' : ''}>
@@ -141,18 +151,20 @@ export function TimerPanel({ variant = 'compact' }: Props) {
               <span className={`absolute left-0 top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${timer.autoStart ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
             </button>
           </div>
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-xs text-[var(--muted)]">在工具栏图标显示剩余时间</span>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={timer.showInTab}
-              onClick={() => updateTimer({ showInTab: !timer.showInTab })}
-              className={`relative h-5 w-9 rounded-full transition-colors ${timer.showInTab ? 'bg-[var(--accent)]' : 'bg-[var(--track)]'}`}
-            >
-              <span className={`absolute left-0 top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${timer.showInTab ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
-            </button>
-          </div>
+          {isExtension && (
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-xs text-[var(--muted)]">在工具栏图标显示剩余时间</span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={timer.showInTab}
+                onClick={() => updateTimer({ showInTab: !timer.showInTab })}
+                className={`relative h-5 w-9 rounded-full transition-colors ${timer.showInTab ? 'bg-[var(--accent)]' : 'bg-[var(--track)]'}`}
+              >
+                <span className={`absolute left-0 top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${timer.showInTab ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
+              </button>
+            </div>
+          )}
           <button
             type="button"
             onClick={skipTimer}

@@ -13,11 +13,17 @@ interface Layer {
 
 const BAND_COUNT = 32
 
-/** 把本地路径转成扩展内可用的绝对 URL */
+/** 网页版可把音频托管到 CDN：指向 audio 目录本身，例如 https://cdn.example.com/noisy/audio */
+const AUDIO_BASE = (import.meta.env.VITE_AUDIO_BASE ?? '').replace(/\/+$/, '')
+
+/** 把声音元信息里的路径转成当前运行环境可加载的 URL */
 function resolveAudioUrl(src: string): string {
+  // 扩展内走 chrome-extension:// 绝对地址
   if (typeof chrome !== 'undefined' && chrome.runtime?.getURL) {
     return chrome.runtime.getURL(src.replace(/^\//, ''))
   }
+  // 网页版可指定外部音频根目录，src 形如 /audio/nature/river.ogg
+  if (AUDIO_BASE) return `${AUDIO_BASE}/${src.replace(/^\/?audio\//, '')}`
   return src
 }
 
@@ -42,6 +48,7 @@ export class AmbientEngine {
   private oscillationTimer: number | null = null
   private suspendTimer: number | null = null
   private meterData = new Uint8Array(64)
+  private bandListener: ((bands: number[]) => void) | null = null
 
   private get context(): AudioContext {
     if (!this.ctx) throw new Error('AudioContext is not initialized')
@@ -127,6 +134,8 @@ export class AmbientEngine {
   /** 用最新状态对齐音频图 */
   sync(snapshot: AudioSnapshot) {
     this.snapshot = snapshot
+    // 网页版首屏尚未播放时不必提前创建 AudioContext（会被自动播放策略挂起）
+    if (!this.ctx && !snapshot.isPlaying) return
     this.ensure()
     const ctx = this.context
 
@@ -207,7 +216,13 @@ export class AmbientEngine {
     this.reportBands(bands)
   }
 
+  /** 网页版直接在主线程订阅频谱；扩展内仍通过消息发给 UI */
+  setBandListener(listener: ((bands: number[]) => void) | null) {
+    this.bandListener = listener
+  }
+
   private reportBands(bands: number[]) {
+    this.bandListener?.(bands)
     if (typeof chrome === 'undefined' || !chrome.runtime?.sendMessage) return
     void chrome.runtime.sendMessage({ type: 'AUDIO_LEVELS', bands }).catch(() => undefined)
   }
@@ -254,5 +269,6 @@ export class AmbientEngine {
     SOUNDS.forEach((sound) => this.disposeLayer(sound.id))
     void this.ctx?.close()
     this.ctx = null
+    this.bandListener = null
   }
 }

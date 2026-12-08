@@ -8,6 +8,7 @@ import { ThemeSwitcher } from './ThemeSwitcher'
 import { TimerPanel } from './TimerPanel'
 import { Visualizer } from './Visualizer'
 import { PLAYLISTS, findCombo } from '../data/playlists'
+import { isExtension } from '../lib/storage'
 import { useSoundStore } from '../store/useSoundStore'
 
 export function OptionsApp() {
@@ -31,12 +32,14 @@ export function OptionsApp() {
           </div>
           <div className="flex items-center gap-5">
             <ThemeSwitcher showLabel />
-            <a
-              href="popup.html"
-              className="flex items-center gap-1 rounded-xl border border-[var(--border)] px-3 py-2 text-xs text-[var(--muted)] transition-colors hover:text-[var(--ink)]"
-            >
-              打开弹出层 <ArrowSquareOut size={13} />
-            </a>
+            {isExtension && (
+              <a
+                href="popup.html"
+                className="flex items-center gap-1 rounded-xl border border-[var(--border)] px-3 py-2 text-xs text-[var(--muted)] transition-colors hover:text-[var(--ink)]"
+              >
+                打开弹出层 <ArrowSquareOut size={13} />
+              </a>
+            )}
           </div>
         </div>
       </header>
@@ -63,15 +66,17 @@ export function OptionsApp() {
             </nav>
           </div>
 
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-            <div className="mb-2 flex items-center gap-2 text-xs font-medium">
-              <Keyboard size={15} /> 快捷键
+          {isExtension && (
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
+              <div className="mb-2 flex items-center gap-2 text-xs font-medium">
+                <Keyboard size={15} /> 快捷键
+              </div>
+              <dl className="space-y-1.5 text-[11px] text-[var(--muted)]">
+                <div className="flex justify-between"><dt>打开混音室</dt><dd>Ctrl/⌘ + Shift + Y</dd></div>
+                <div className="flex justify-between"><dt>播放 / 暂停</dt><dd>Ctrl/⌘ + Shift + P</dd></div>
+              </dl>
             </div>
-            <dl className="space-y-1.5 text-[11px] text-[var(--muted)]">
-              <div className="flex justify-between"><dt>打开混音室</dt><dd>Ctrl/⌘ + Shift + Y</dd></div>
-              <div className="flex justify-between"><dt>播放 / 暂停</dt><dd>Ctrl/⌘ + Shift + P</dd></div>
-            </dl>
-          </div>
+          )}
         </aside>
 
         <main className="min-w-0 space-y-5">
