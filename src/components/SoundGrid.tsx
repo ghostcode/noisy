@@ -62,8 +62,8 @@ export function SoundGrid({ variant = 'compact' }: Props) {
 
   if (full) {
     return (
-      <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5">
-        <div className="mb-4 flex items-center justify-between gap-4">
+      <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
           <div>
             <h3 className="text-sm font-semibold">混音台</h3>
             <p className="text-[11px] text-[var(--muted)]">{SOUNDS.length} 种真实录音 · 点选开关，拖动滑块调整比例</p>
@@ -73,7 +73,7 @@ export function SoundGrid({ variant = 'compact' }: Props) {
           </span>
         </div>
         <div className="mb-4 flex flex-wrap items-center gap-2">
-          <div className="w-44">{searchBox}</div>
+          <div className="w-full sm:w-44">{searchBox}</div>
           <div className="flex flex-wrap gap-1">
             {(['all', ...SOUND_GROUPS] as Array<SoundGroup | 'all'>).map((group) => (
               <button

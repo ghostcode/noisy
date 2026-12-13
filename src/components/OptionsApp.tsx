@@ -20,17 +20,17 @@ export function OptionsApp() {
   const activeCount = Object.keys(levels).length
 
   return (
-    <div data-theme={theme} className="app-shell min-h-dvh">
+    <div data-theme={theme} data-view="web" className="app-shell min-h-dvh">
       <header className="border-b border-[var(--border)] bg-[var(--surface)]/70 backdrop-blur">
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-6 py-4">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 sm:py-4">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <BrandMark size={34} />
             <div>
               <h1 className="text-base font-semibold tracking-tight">noisy <span className="font-normal text-[var(--muted)]">/ 混音室</span></h1>
               <p className="text-[11px] text-[var(--muted)]">把注意力交给你选择的声景</p>
             </div>
           </div>
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-3 sm:gap-5">
             <ThemeSwitcher showLabel />
             {isExtension && (
               <a
@@ -44,17 +44,17 @@ export function OptionsApp() {
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-[1400px] grid-cols-[220px_minmax(0,1fr)_300px] gap-5 px-6 py-6">
-        <aside className="space-y-4">
+      <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-4 px-4 py-4 sm:px-5 lg:grid-cols-[220px_minmax(0,1fr)_300px] lg:gap-5 lg:px-6 lg:py-6">
+        <aside className="order-3 space-y-4 lg:order-1">
           <div>
-            <h2 className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">快速进入</h2>
-            <nav className="space-y-1">
+            <h2 className="mb-2 hidden px-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)] lg:block">快速进入</h2>
+            <nav className="soft-scroll flex gap-1.5 overflow-x-auto pb-1 lg:block lg:space-y-1 lg:overflow-visible lg:pb-0">
               {PLAYLISTS.map((playlist) => (
                 <button
                   key={playlist.id}
                   type="button"
                   onClick={() => applyCombo(playlist.combos[0], playlist.id)}
-                  className="group flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-left transition-colors hover:bg-[var(--surface)]"
+                  className="group flex shrink-0 items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-left transition-colors hover:bg-[var(--surface)] lg:w-full"
                 >
                   <span className="h-7 w-1 rounded-full" style={{ backgroundColor: playlist.color }} />
                   <span className="min-w-0">
@@ -67,7 +67,7 @@ export function OptionsApp() {
           </div>
 
           {isExtension && (
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
+            <div className="hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 lg:block">
               <div className="mb-2 flex items-center gap-2 text-xs font-medium">
                 <Keyboard size={15} /> 快捷键
               </div>
@@ -79,28 +79,28 @@ export function OptionsApp() {
           )}
         </aside>
 
-        <main className="min-w-0 space-y-5">
-          <section className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5">
-            <div className="flex items-start justify-between gap-4">
+        <main className="order-1 min-w-0 space-y-4 lg:order-2 lg:space-y-5">
+          <section className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
                 <p className="text-[10px] uppercase tracking-[0.18em] text-[var(--muted)]">Now playing</p>
-                <h2 className="mt-1.5 truncate text-2xl font-semibold tracking-tight">
+                <h2 className="mt-1.5 truncate text-xl font-semibold tracking-tight sm:text-2xl">
                   {current?.combo.name ?? (activeCount ? '自由混音' : '选择一组声音开始')}
                 </h2>
                 <p className="mt-1 text-xs text-[var(--muted)]">
-                  {current ? `${current.playlist.name} · ${current.combo.description}` : '从右侧播放列表选择场景，或自行叠加声音'}
+                  {current ? `${current.playlist.name} · ${current.combo.description}` : '从下方播放列表选择场景，或自行叠加声音'}
                 </p>
               </div>
               <MasterBar variant="full" />
             </div>
-            <Visualizer className="mt-4 h-24 w-full" barWidth={4} gap={4} />
+            <Visualizer className="mt-4 h-20 w-full sm:h-24" barWidth={4} gap={4} />
           </section>
 
           <PlaylistPanel variant="full" />
           <SoundGrid variant="full" />
         </main>
 
-        <aside className="space-y-5">
+        <aside className="order-2 space-y-4 lg:order-3 lg:space-y-5">
           <TimerPanel variant="full" />
           <FavoritesPanel />
         </aside>

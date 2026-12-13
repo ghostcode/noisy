@@ -14,7 +14,7 @@ export function FavoritesPanel() {
   const activeCount = Object.keys(levels).length
 
   return (
-    <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5">
+    <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
       <div className="mb-3 flex items-center justify-between">
         <div>
           <h3 className="text-sm font-semibold">我的收藏</h3>

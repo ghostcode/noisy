@@ -27,7 +27,7 @@ export function MasterBar({ variant = 'compact' }: Props) {
   }
 
   return (
-    <div className={`flex items-center gap-3 ${variant === 'compact' ? 'rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5' : ''}`}>
+    <div className={`flex items-center gap-3 ${variant === 'compact' ? 'rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5' : 'w-full flex-wrap sm:w-auto'}`}>
       <button
         type="button"
         onClick={togglePlayback}
