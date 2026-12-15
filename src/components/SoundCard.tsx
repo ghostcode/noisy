@@ -20,7 +20,7 @@ export function SoundCard({ sound, level, variant = 'compact', onToggle, onLevel
       transition={{ type: 'spring', stiffness: 320, damping: 28 }}
       className={`tone-${sound.tone} group relative select-none rounded-2xl border transition-colors duration-200 ${
         active ? 'border-[var(--accent)]/35 bg-[var(--surface)] shadow-[0_6px_18px_rgba(32,55,45,0.06)]' : 'border-[var(--border)] bg-[var(--surface)]/70 hover:bg-[var(--surface)]'
-      } ${compact ? 'p-2.5' : 'flex items-center gap-3 p-3'}`}
+      } ${compact ? 'p-2.5' : 'flex flex-col items-stretch gap-2 p-3 sm:flex-row sm:items-center sm:gap-3'}`}
     >
       <div
         role="button"
@@ -34,7 +34,7 @@ export function SoundCard({ sound, level, variant = 'compact', onToggle, onLevel
             onToggle()
           }
         }}
-        className={`flex cursor-pointer items-center rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${compact ? 'w-full flex-col gap-1.5' : 'flex min-w-0 flex-1 items-center gap-4 text-left'}`}
+        className={`flex cursor-pointer items-center rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${compact ? 'w-full flex-col gap-1.5' : 'flex min-w-0 flex-1 items-center gap-2 text-left sm:gap-4'}`}
       >
         <span
           className={`flex items-center justify-center rounded-xl transition-all duration-200 ${compact ? 'h-9 w-9' : 'h-10 w-10 shrink-0'} ${
@@ -56,7 +56,7 @@ export function SoundCard({ sound, level, variant = 'compact', onToggle, onLevel
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2 }}
-            className={compact ? 'overflow-hidden' : 'w-20 shrink-0 overflow-hidden sm:w-32'}
+            className={compact ? 'overflow-hidden' : 'w-full shrink-0 overflow-hidden sm:w-32'}
           >
             <div className={`flex items-center gap-2 ${compact ? 'mt-2' : 'pl-2'}`}>
               <input

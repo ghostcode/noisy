@@ -20,10 +20,10 @@ export function OptionsApp() {
   const activeCount = Object.keys(levels).length
 
   return (
-    <div data-theme={theme} className="app-shell min-h-dvh">
+    <div data-theme={theme} data-view="web" className="app-shell min-h-dvh">
       <header className="border-b border-[var(--border)] bg-[var(--surface)]/70 backdrop-blur">
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 sm:py-4">
-          <div className="flex min-w-0 items-center gap-3">
+        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 sm:py-4">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <BrandMark size={34} />
             <div className="min-w-0">
               <h1 className="truncate text-base font-semibold tracking-tight">noisy <span className="font-normal text-[var(--muted)]">/ 混音室</span></h1>
@@ -44,17 +44,17 @@ export function OptionsApp() {
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-4 px-4 py-4 sm:gap-5 sm:px-6 sm:py-6 lg:grid-cols-[220px_minmax(0,1fr)_300px]">
+      <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-4 px-4 py-4 sm:gap-5 sm:px-5 lg:grid-cols-[220px_minmax(0,1fr)_300px] lg:px-6 lg:py-6">
         <aside className="order-3 space-y-4 lg:order-1">
           <div>
-            <h2 className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">快速进入</h2>
-            <nav className="space-y-1">
+            <h2 className="mb-2 hidden px-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)] lg:block">快速进入</h2>
+            <nav className="soft-scroll flex gap-1.5 overflow-x-auto pb-1 lg:block lg:space-y-1 lg:overflow-visible lg:pb-0">
               {PLAYLISTS.map((playlist) => (
                 <button
                   key={playlist.id}
                   type="button"
                   onClick={() => applyCombo(playlist.combos[0], playlist.id)}
-                  className="group flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-left transition-colors hover:bg-[var(--surface)]"
+                  className="group flex shrink-0 items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-left transition-colors hover:bg-[var(--surface)] lg:w-full"
                 >
                   <span className="h-7 w-1 rounded-full" style={{ backgroundColor: playlist.color }} />
                   <span className="min-w-0">
@@ -67,7 +67,7 @@ export function OptionsApp() {
           </div>
 
           {isExtension && (
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
+            <div className="hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 lg:block">
               <div className="mb-2 flex items-center gap-2 text-xs font-medium">
                 <Keyboard size={15} /> 快捷键
               </div>
@@ -88,12 +88,12 @@ export function OptionsApp() {
                   {current?.combo.name ?? (activeCount ? '自由混音' : '选择一组声音开始')}
                 </h2>
                 <p className="mt-1 text-xs text-[var(--muted)]">
-                  {current ? `${current.playlist.name} · ${current.combo.description}` : '从右侧播放列表选择场景，或自行叠加声音'}
+                  {current ? `${current.playlist.name} · ${current.combo.description}` : '从下方播放列表选择场景，或自行叠加声音'}
                 </p>
               </div>
               <MasterBar variant="full" />
             </div>
-            <Visualizer className="mt-4 h-24 w-full" barWidth={4} gap={4} />
+            <Visualizer className="mt-4 h-20 w-full sm:h-24" barWidth={4} gap={4} />
           </section>
 
           <PlaylistPanel variant="full" />

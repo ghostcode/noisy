@@ -17,7 +17,7 @@ export function PopupApp() {
   const activeCount = Object.keys(levels).length
 
   return (
-    <div data-theme={theme} className="app-shell flex h-[600px] w-[400px] flex-col overflow-hidden">
+    <div data-theme={theme} data-view="popup" className="app-shell flex h-[600px] w-[400px] flex-col overflow-hidden">
       <header className="flex shrink-0 items-center justify-between px-4 pb-2.5 pt-3.5">
         <div className="flex items-center gap-2.5">
           <BrandMark />
