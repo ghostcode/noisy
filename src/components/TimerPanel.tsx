@@ -44,7 +44,7 @@ export function TimerPanel({ variant = 'compact' }: Props) {
   }, [isExtension, timer.running, remaining, pauseTimer, pauseAudio])
 
   return (
-    <section className={full ? 'rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5' : ''}>
+    <section className={full ? 'rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:rounded-3xl sm:p-5' : ''}>
       <div className="mb-3 flex items-center justify-between">
         <div>
           <h3 className="text-sm font-semibold">专注计时</h3>

@@ -38,6 +38,15 @@
     ],
     "copyright": "© 2026 Noisy",
     "category": "Music",
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "headerImage": "installer/header.bmp",
+        "uninstallerHeaderImage": "installer/header.bmp",
+        "sidebarImage": "installer/sidebar.bmp"
+      }
+    },
     "shortDescription": "113 种真实录音的白噪音混音室",
     "longDescription": "离线可用的白噪音混音室：113 种真实录音、自由混音、场景播放列表、收藏与专注计时。"
   }

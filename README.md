@@ -63,12 +63,15 @@ npm run dev:desktop    # 开发模式：Vite + 原生窗口热更新
 npm run build:desktop  # 打安装包（exe / msi / dmg / AppImage 视平台而定）
 ```
 
+- 窗口默认 1280×880，最小尺寸 **400×600**；窄于 1024px 时主界面自动从三栏切换为单列堆叠（头部主题切换在窄屏收成圆点）。
 - 需要先装 [Tauri 前置依赖](https://tauri.app/start/prerequisites/)；Windows 需 MSVC 生成工具 + WebView2（多数 Win10/11 已预装）。
 - 构建前会自动执行 `npm run build:web`，把网页产物（含 113 种音频）作为前端资源打进客户端，因此**安装后完全离线可用**，无需 CDN。
 - 产物在 `src-tauri/target/release/bundle/`：Windows 为 `.msi` 与 `.exe` 安装器，macOS 为 `.dmg` / `.app`，Linux 为 `.deb` / `.AppImage`。
 - 因含约 120MB 音频，安装包体积较大；这是离线可用的代价。若想减小体积，可先把音频外置到 CDN，再构建客户端（客户端会按需从网络加载）。
 - 默认 `targets: "all"`，Windows 会同时产出 MSI 和 NSIS 安装包。若 MSI 打包因 WiX 下载失败（网络问题），可用 `npm run build:desktop:nsis` 只打 NSIS 的 `setup.exe`。
 - 实测产物：`Noisy_1.0.0_x64-setup.exe`（约 121MB），安装/运行后界面与网页版一致，音频随包离线可用。
+- 客户端与安装器图标：源文件为 `src-tauri/icons/icon-source.svg`（与界面 BrandMark 同一套「五根声波柱」符号，渐变墨绿底 + 声场涟漪 + 高光柱体）；改完源文件后用无头 Chrome 渲染出 `icon-source.png`（1024×1024，透明底），再执行 `npx tauri icon src-tauri/icons/icon-source.png -o src-tauri/icons` 重新生成 ico/icns 全套尺寸。`bundle.windows.nsis.installerIcon` 与 `uninstallerIcon` 均指向 `icons/icon.ico`，安装包与卸载程序使用同一图标。
+- 安装向导配图：`src-tauri/installer/sidebar.bmp`（164×314，欢迎页/完成页左侧品牌图）与 `header.bmp`（150×57，安装步骤/卸载页顶部横条）由同目录 `sidebar.html` / `header.html` 渲染并转 24 位 BMP 得到，`tauri.conf.json` 的 `headerImage`、`uninstallerHeaderImage`、`sidebarImage` 已引用。安装器窗口与标题栏图标同样取自 `icons/icon.ico`。
 
 ### 加载扩展
 
@@ -135,7 +138,7 @@ npm run dev
 | `npm run preview` | 预览扩展产物 |
 | `npm run preview:web` | 预览网页版产物 |
 
-图标由 `scripts/generate_icons.py` 生成，纯 Python 标准库、无第三方依赖。
+扩展图标由 `scripts/generate_icons.py` 生成（纯 Python 标准库）；桌面端与安装包图标源文件在 `src-tauri/icons/icon-source.svg` / `icon-source.png`。
 
 ## 项目结构
 
@@ -151,7 +154,7 @@ npm run dev
 │   ├── tauri.conf.json         # 窗口、打包、前端资源配置
 │   ├── src/                    # Rust 入口与插件注册
 │   ├── capabilities/           # 窗口权限
-│   └── icons/                  # 桌面端全套图标
+│   └── icons/                  # 客户端/安装包图标（源文件 icon-source.svg / .png）
 ├── scripts/generate_icons.py   # 图标生成器
 └── src/
     ├── audio/engine.ts         # 混音引擎（独立音量、渐入渐出、Oscillation、频谱）
