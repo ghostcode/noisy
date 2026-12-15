@@ -223,12 +223,8 @@ function setLang(lang) {
   setMeta('meta[property="og:description"]', dict['og.description']);
 
   document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
-  try {
-    localStorage.setItem('noisy-landing-lang', lang);
-    const url = new URL(location.href);
-    url.searchParams.set('lang', lang);
-    history.replaceState(null, '', url);
-  } catch (e) {}
+  // 语言偏好只写入 localStorage，不改写地址栏 URL
+  try { localStorage.setItem('noisy-landing-lang', lang); } catch (e) {}
   document.documentElement.classList.remove('i18n-pending');
 }
 

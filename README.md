@@ -124,8 +124,7 @@ landing/
 └── assets/             # brand.svg（品牌图标）、app-preview.png（应用界面截图）
 ```
 
-- **双语**：`app.js` 内的 `I18N.zh` / `I18N.en` 字典覆盖页面全部 `data-i18n` 键；**默认显示中文**（不跟随浏览器语言），用户手动切换后记入 `localStorage`，并同步 `<html lang>`、`<title>`、description 与 og 标签，无刷新切换。
-- **可分享的语言链接**：`?lang=zh` / `?lang=en` 覆盖本地偏好，切换语言时自动更新 URL 参数。
+- **双语**：`app.js` 内的 `I18N.zh` / `I18N.en` 字典覆盖页面全部 `data-i18n` 键；**默认显示中文**（不跟随浏览器语言），语言偏好只读写 `localStorage` 的 `noisy-landing-lang`，切换时不改写地址栏 URL；并同步 `<html lang>`、`<title>`、description 与 og 标签，无刷新切换。
 - **试听预览**：声音库区块的「白 / 粉 / 棕噪音」由 Web Audio 实时合成（零资源、离线可用），仅作交互预览，页面已明确说明应用内是 113 种真实录音。
 - **网页版地址**：`landing/app.js` 顶部的 `CONFIG.appUrl` 已设为 `https://noisy.zhuxinyong.com`，Hero 次按钮与「网页版」卡片均指向该应用；若换成自己的域名，改这一处即可。留空时按钮会引导到本仓库的 Vercel 部署说明。
 

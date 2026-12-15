@@ -14,9 +14,8 @@
 <script>
 (function () {
   var l;
-  try { l = new URLSearchParams(location.search).get('lang'); } catch (e) {}
-  if (l !== 'zh' && l !== 'en') { try { l = localStorage.getItem('noisy-landing-lang'); } catch (e) {} }
-  if (l !== 'zh' && l !== 'en') l = 'zh'; // 默认中文，不跟随浏览器语言；?lang=en 或切换按钮才显示英文
+  try { l = localStorage.getItem('noisy-landing-lang'); } catch (e) {}
+  if (l !== 'zh' && l !== 'en') l = 'zh'; // 默认中文；语言只由 localStorage 决定，不改写 URL
   try { localStorage.setItem('noisy-landing-lang', l); } catch (e) {}
   document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
   document.documentElement.dataset.lang = l;
