@@ -111,6 +111,27 @@ $env:SKIP_AUDIO=1; $env:VITE_AUDIO_BASE="https://cdn.example.com/audio"; npm run
 
 `VITE_AUDIO_BASE` 只影响网页版；扩展内始终通过 `chrome.runtime.getURL` 读取随包音频。
 
+### 发布到 GitHub Release
+
+仓库自带 `.github/workflows/release.yml`：推送 `v*` tag 时自动在 `windows-latest` 上构建 NSIS 安装包并创建 Release。
+
+```bash
+git tag -a v1.0.0 -m "Noisy 1.0.0"
+git push origin v1.0.0
+```
+
+或在 Actions 页手动运行 **Release desktop installer**，填入已有 tag 重跑失败的发布。
+
+| 环节 | 说明 |
+| --- | --- |
+| 版本校验 | 校验 tag（`vX.Y.Z`）与 `tauri.conf.json`、`package.json`、`Cargo.toml` 的 `version` 一致，不一致直接失败 |
+| 依赖 | `npm ci`（Node 22）、`dtolnay/rust-toolchain@stable`、`Swatinem/rust-cache` 缓存 `src-tauri/target` |
+| 音频 | 校验 `public/audio` 有 113 个 ogg；CI **不能**设置 `SKIP_AUDIO` / `VITE_AUDIO_BASE`，否则安装包无声音 |
+| 构建 | `npm run build:desktop:nsis`，由 `beforeBuildCommand` 自动执行 `npm run build:web`；`--bundles nsis` 避开 MSI 的 WiX 下载 |
+| 上传 | `softprops/action-gh-release` 上传 `*.exe` 与 `*.sha256`，自动生成 release notes（需 `permissions: contents: write`） |
+
+> 安装包约 121MB，**不要提交进仓库**（git 单文件上限 100MB）；Release asset 上限 2GB。安装包未做代码签名，用户首次运行会遇到 Windows SmartScreen 提示。
+
 ### 开发模式
 
 ```bash
@@ -150,10 +171,12 @@ npm run dev
 ├── popup.html / options.html   # 扩展入口页面
 ├── offscreen.html              # 承载持续音频播放的 offscreen 文档
 ├── vercel.json                 # Vercel 构建与缓存配置
+├── .github/workflows/release.yml # 推 v* tag 自动打 NSIS 包并发布 Release
 ├── src-tauri/                  # Tauri 桌面客户端壳（Rust）
 │   ├── tauri.conf.json         # 窗口、打包、前端资源配置
 │   ├── src/                    # Rust 入口与插件注册
 │   ├── capabilities/           # 窗口权限
+│   ├── installer/              # 安装向导配图（bmp + html 源文件）
 │   └── icons/                  # 客户端/安装包图标（源文件 icon-source.svg / .png）
 ├── scripts/generate_icons.py   # 图标生成器
 └── src/

@@ -1,0 +1,108 @@
+name: Release desktop installer
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '要发布的 tag（例如 v1.0.0），用于重跑失败的发布'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+  # 不要设置 SKIP_AUDIO / VITE_AUDIO_BASE：113 种录音必须随安装包离线打包
+
+jobs:
+  release-nsis:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Check version consistency
+        shell: pwsh
+        run: |
+          $tag = $env:RELEASE_TAG
+          if ($tag -notmatch '^v\d+\.\d+\.\d+') { throw "tag 必须为 vX.Y.Z 形式，当前为 $tag" }
+          $ver = $tag.TrimStart('v')
+          $tauri = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $pkg = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $cargo = (Select-String -Path src-tauri/Cargo.toml -Pattern '^version = "(.+)"').Matches.Groups[1].Value
+          Write-Output "tag=$tag  tauri=$tauri  package=$pkg  cargo=$cargo"
+          if ($ver -ne $tauri -or $ver -ne $pkg -or $ver -ne $cargo) {
+            throw "版本号不一致：请先同步 tauri.conf.json / package.json / Cargo.toml 的 version 后再打 tag"
+          }
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Verify offline audio assets
+        shell: pwsh
+        run: |
+          $count = (Get-ChildItem public/audio -Recurse -Filter *.ogg).Count
+          Write-Output "audio files: $count"
+          if ($count -ne 113) { throw "音频数量异常（期望 113，实际 $count），安装包将不完整" }
+
+      # tauri.conf.json 的 beforeBuildCommand 会自动执行 npm run build:web，
+      # 把 dist-web（含 113 个 ogg）作为前端资源打进 exe，完全离线。
+      # --bundles nsis 只打 NSIS，避免 MSI 所需的 WiX 下载。
+      # 未启用 Tauri updater 签名，安装包会由 Windows SmartScreen 提示；需要签名时在此注入密钥。
+      - name: Build NSIS installer
+        run: npm run build:desktop:nsis
+
+      - name: Verify artifact and generate checksum
+        shell: pwsh
+        run: |
+          $dir = 'src-tauri/target/release/bundle/nsis'
+          $exe = Get-ChildItem $dir -Filter *.exe | Select-Object -First 1
+          if (-not $exe) { throw "未找到 NSIS 安装包" }
+          $hash = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
+          Set-Content -Path (Join-Path $dir "$($exe.Name).sha256") -Value "$hash  $($exe.Name)" -Encoding utf8 -NoNewline
+          Write-Output "artifact : $($exe.FullName)"
+          Write-Output "size     : $([math]::Round($exe.Length / 1MB, 2)) MiB"
+          Write-Output "sha256   : $hash"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: Noisy ${{ env.RELEASE_TAG }}
+          draft: false
+          prerelease: false
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+          body: |
+            ## 下载
+            - **Windows**：`Noisy_<版本>_x64-setup.exe`（NSIS 安装包，约 121MB）
+            - 同目录 `.sha256` 为校验和文件，可用 `Get-FileHash` 或 `sha256sum -c` 校验。
+
+            ## 说明
+            - 113 种真实环境录音随包离线打包，安装后无需联网、无需 CDN。
+            - 自由混音、场景播放列表、收藏与专注计时；窗口默认 1280×880，最小 400×600。
+            - 首次运行可能被 Windows SmartScreen 拦截（安装包未做代码签名），选择「仍要运行」即可。
+          files: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/nsis/*.sha256
