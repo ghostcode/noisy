@@ -1,7 +1,7 @@
 /* Noisy landing page · i18n + interactions
  * 部署网页应用后，把地址填入 CONFIG.appUrl，Hero 与网页版卡片的按钮会自动指向它。 */
 const CONFIG = {
-  appUrl: '',
+  appUrl: 'https://noisy.zhuxinyong.com',
   docsUrl: 'https://github.com/ghostcode/noisy#部署到-vercel'
 };
 
@@ -79,7 +79,7 @@ const I18N = {
     'p.web.tag': '最快上手', 'p.web.title': '网页版',
     'p.web.desc': '部署在 Vercel 等静态托管，浏览器打开即用，无需安装，音频在主线程播放。',
     'p.web.f1': '打开浏览器即可使用', 'p.web.f2': '状态保存在本地 localStorage', 'p.web.f3': '支持音频外置到 CDN',
-    'p.web.cta': '了解网页版部署', 'p.web.ctaOpen': '打开网页版',
+    'p.web.cta': '网页版', 'p.web.ctaOpen': '网页版',
     'cmp.title': '形态对比', 'cmp.col1': '形态', 'cmp.col2': '音频离线随包',
     'cmp.col3': '关闭窗口后继续播放', 'cmp.col4': '快捷键 / 系统通知',
     'usecases.eyebrow': '使用场景',
@@ -172,7 +172,7 @@ const I18N = {
     'p.web.tag': 'Fastest start', 'p.web.title': 'Web app',
     'p.web.desc': 'Deploy to Vercel or any static host and open it in a browser. No install; audio plays on the main thread.',
     'p.web.f1': 'Nothing to install', 'p.web.f2': 'State kept in localStorage', 'p.web.f3': 'Audio can be offloaded to a CDN',
-    'p.web.cta': 'How to deploy the web app', 'p.web.ctaOpen': 'Open the web app',
+    'p.web.cta': 'Web app', 'p.web.ctaOpen': 'Web app',
     'cmp.title': 'Compare editions', 'cmp.col1': 'Edition', 'cmp.col2': 'Bundled offline audio',
     'cmp.col3': 'Plays after window closes', 'cmp.col4': 'Shortcuts / notifications',
     'usecases.eyebrow': 'Use cases',
@@ -311,8 +311,10 @@ function init() {
   if (CONFIG.appUrl) {
     heroSecondary.href = CONFIG.appUrl;
     heroSecondary.setAttribute('target', '_blank');
+    heroSecondary.setAttribute('rel', 'noopener');
     webLink.href = CONFIG.appUrl;
     webLink.setAttribute('target', '_blank');
+    webLink.setAttribute('rel', 'noopener');
     webLink.querySelector('[data-i18n]').dataset.i18n = 'p.web.ctaOpen';
   } else {
     heroSecondary.href = CONFIG.docsUrl;
