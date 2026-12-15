@@ -28,7 +28,7 @@ export function ThemeSwitcher({ showLabel = false }: { showLabel?: boolean }) {
             className={`block h-3.5 w-3.5 rounded-full border-2 transition-transform ${theme === item.id ? 'scale-110 border-[var(--surface)] ring-2' : 'border-transparent opacity-60 hover:opacity-100'}`}
             style={{ backgroundColor: item.color, ['--tw-ring-color' as string]: item.color }}
           />
-          {showLabel && <span className="text-[11px] text-[var(--muted)]">{item.label}</span>}
+          {showLabel && <span className="hidden text-[11px] text-[var(--muted)] sm:inline">{item.label}</span>}
         </button>
       ))}
     </div>

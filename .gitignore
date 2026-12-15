@@ -4,3 +4,5 @@
 /.vercel
 /node_modules
 /.workbuddy
+/src-tauri/target
+/src-tauri/gen

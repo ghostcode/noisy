@@ -1,0 +1,44 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/schema.json",
+  "productName": "Noisy",
+  "version": "1.0.0",
+  "identifier": "com.noisy.ambient",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm run build:web",
+    "frontendDist": "../dist-web"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Noisy - 白噪音混音室",
+        "width": 1280,
+        "height": 880,
+        "minWidth": 400,
+        "minHeight": 600,
+        "resizable": true,
+        "center": true,
+        "backgroundColor": "#F7F5EF"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
+    "copyright": "© 2026 Noisy",
+    "category": "Music",
+    "shortDescription": "113 种真实录音的白噪音混音室",
+    "longDescription": "离线可用的白噪音混音室：113 种真实录音、自由混音、场景播放列表、收藏与专注计时。"
+  }
+}

@@ -56,7 +56,7 @@ export function SoundCard({ sound, level, variant = 'compact', onToggle, onLevel
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2 }}
-            className={compact ? 'overflow-hidden' : 'w-32 shrink-0 overflow-hidden'}
+            className={compact ? 'overflow-hidden' : 'w-20 shrink-0 overflow-hidden sm:w-32'}
           >
             <div className={`flex items-center gap-2 ${compact ? 'mt-2' : 'pl-2'}`}>
               <input

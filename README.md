@@ -2,9 +2,10 @@
 
 一个参考 [Noisli](https://www.noisli.com/playlists) 场景化播放列表思路的白噪音应用，内置 [XMSLEEP](https://github.com/Tosencen/XMSLEEP) 开源项目的 **113 种真实环境音录音**。
 
-同一套代码可产出两种形态：
+同一套代码可产出三种形态：
 
 - **Chrome 扩展（MV3）**：声音随扩展本地打包，完全离线可用，支持工具栏倒计时与系统通知。
+- **桌面客户端（Tauri）**：Windows / macOS / Linux 原生窗口，113 种音频随安装包打包，完全离线。
 - **网页版**：直接部署到 Vercel 等静态托管，浏览器打开即用，音频在主线程播放。
 
 ![网页版界面](noisy-web.png)
@@ -28,30 +29,46 @@
 | 层次 | 技术 |
 | --- | --- |
 | 扩展 | Chrome Extension Manifest V3 |
+| 桌面客户端 | Tauri 2（Rust + 系统 WebView2/WebKit） |
 | 前端 | React 19 + TypeScript + Vite 7 |
 | 样式 | Tailwind CSS v4 |
 | 状态 | Zustand + `chrome.storage.local`（网页版降级到 `localStorage`） |
 | 动效 / 图标 | Framer Motion + Phosphor Icons |
 | 音频 | HTMLAudioElement + Web Audio (`MediaElementSource`)，播放 XMSLEEP 的 113 种 ogg 录音（约 120MB） |
 
-## 两种构建
+## 三种构建
 
 ```bash
 npm install
 
-npm run build:ext   # → dist/       Chrome 扩展
-npm run build:web   # → dist-web/   网页版
+npm run build:ext      # → dist/        Chrome 扩展
+npm run build:web      # → dist-web/    网页版
+npm run build:desktop  # → src-tauri/target/release/bundle/  桌面客户端
 ```
 
-扩展与网页共用组件、状态与混音引擎，差异只在运行位置：
+三者共用组件、状态与混音引擎，差异只在运行位置：
 
-| | Chrome 扩展 | 网页版 |
-| --- | --- | --- |
-| 音频运行位置 | offscreen 文档（`src/offscreen.ts`） | 页面主线程（`src/lib/audioBridge.ts`） |
-| 状态存储 | `chrome.storage.local` | `localStorage` |
-| 关闭页面后继续播放 | 支持 | 不支持 |
-| 快捷键 / 工具栏倒计时 / 系统通知 | 支持 | 不显示 |
-| 计时到点 | `chrome.alarms` + 通知 + 渐隐提示音 | 页面内停止计时并暂停声音 |
+| | Chrome 扩展 | 桌面客户端 | 网页版 |
+| --- | --- | --- | --- |
+| 音频运行位置 | offscreen 文档 | 页面主线程 | 页面主线程 |
+| 状态存储 | `chrome.storage.local` | `localStorage` | `localStorage` |
+| 关闭窗口后继续播放 | 支持 | 不支持 | 不支持 |
+| 快捷键 / 工具栏倒计时 / 系统通知 | 支持 | 不显示 | 不显示 |
+| 音频来源 | 扩展内随包 | 安装包内随包（离线） | 同源 / CDN |
+
+### 桌面客户端（Tauri）
+
+```bash
+npm run dev:desktop    # 开发模式：Vite + 原生窗口热更新
+npm run build:desktop  # 打安装包（exe / msi / dmg / AppImage 视平台而定）
+```
+
+- 需要先装 [Tauri 前置依赖](https://tauri.app/start/prerequisites/)；Windows 需 MSVC 生成工具 + WebView2（多数 Win10/11 已预装）。
+- 构建前会自动执行 `npm run build:web`，把网页产物（含 113 种音频）作为前端资源打进客户端，因此**安装后完全离线可用**，无需 CDN。
+- 产物在 `src-tauri/target/release/bundle/`：Windows 为 `.msi` 与 `.exe` 安装器，macOS 为 `.dmg` / `.app`，Linux 为 `.deb` / `.AppImage`。
+- 因含约 120MB 音频，安装包体积较大；这是离线可用的代价。若想减小体积，可先把音频外置到 CDN，再构建客户端（客户端会按需从网络加载）。
+- 默认 `targets: "all"`，Windows 会同时产出 MSI 和 NSIS 安装包。若 MSI 打包因 WiX 下载失败（网络问题），可用 `npm run build:desktop:nsis` 只打 NSIS 的 `setup.exe`。
+- 实测产物：`Noisy_1.0.0_x64-setup.exe`（约 121MB），安装/运行后界面与网页版一致，音频随包离线可用。
 
 ### 加载扩展
 
@@ -112,6 +129,9 @@ npm run dev
 | `npm run build` | 等同 `build:ext` |
 | `npm run build:ext` | 类型检查 + Chrome 扩展构建（`dist/`） |
 | `npm run build:web` | 类型检查 + 网页版构建（`dist-web/`） |
+| `npm run dev:desktop` | 启动 Tauri 开发窗口（热更新） |
+| `npm run build:desktop` | 构建桌面客户端安装包（全平台 target） |
+| `npm run build:desktop:nsis` | 仅打 Windows NSIS `setup.exe` |
 | `npm run preview` | 预览扩展产物 |
 | `npm run preview:web` | 预览网页版产物 |
 
@@ -127,6 +147,11 @@ npm run dev
 ├── popup.html / options.html   # 扩展入口页面
 ├── offscreen.html              # 承载持续音频播放的 offscreen 文档
 ├── vercel.json                 # Vercel 构建与缓存配置
+├── src-tauri/                  # Tauri 桌面客户端壳（Rust）
+│   ├── tauri.conf.json         # 窗口、打包、前端资源配置
+│   ├── src/                    # Rust 入口与插件注册
+│   ├── capabilities/           # 窗口权限
+│   └── icons/                  # 桌面端全套图标
 ├── scripts/generate_icons.py   # 图标生成器
 └── src/
     ├── audio/engine.ts         # 混音引擎（独立音量、渐入渐出、Oscillation、频谱）
@@ -151,7 +176,8 @@ npm run dev
 - **响度归一化**：逐一解码 113 个音频并计算 RMS，以中位数为目标生成每层的基础增益（0.18–4.5），避免不同录音响度差异过大；实测原始 RMS 相差约 200 倍。
 - **声音来源与许可**：音频来自 [XMSLEEP](https://github.com/Tosencen/XMSLEEP) 开源项目，遵循其声明的 MIT / CC0 / Pixabay Content License 等许可。
 - **状态同步**：扩展内 popup、options 与后台通过 `chrome.storage.local` 的 `onChanged` 事件同步；网页版直接使用 `localStorage`。
-- **计时器**：扩展用 `chrome.alarms` 到点触发，即使 popup 关闭也能继续；网页版由页面内的倒计时检测到点后停止计时并暂停声音。切换阶段默认不启动，需点「开始」。
+- **计时器**：扩展用 `chrome.alarms` 到点触发，即使 popup 关闭也能继续；桌面端与网页版由页面内的倒计时检测到点后停止计时并暂停声音。切换阶段默认不启动，需点「开始」。
+- **桌面端音频地址**：Tauri 把 `dist-web` 作为前端资源，页面里的 `/audio/...` 由 Tauri 的资源协议解析到安装包内文件，因此不需要 `VITE_AUDIO_BASE`，也不依赖网络。
 
 ## 权限说明
 

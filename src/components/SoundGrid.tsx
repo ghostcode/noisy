@@ -62,8 +62,8 @@ export function SoundGrid({ variant = 'compact' }: Props) {
 
   if (full) {
     return (
-      <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5">
-        <div className="mb-4 flex items-center justify-between gap-4">
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:rounded-3xl sm:p-5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-semibold">混音台</h3>
             <p className="text-[11px] text-[var(--muted)]">{SOUNDS.length} 种真实录音 · 点选开关，拖动滑块调整比例</p>

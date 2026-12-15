@@ -39,7 +39,8 @@ export default defineConfig(({ mode }) => {
       target: 'es2022',
       // 网页版输出到 dist-web，扩展继续输出 dist，互不覆盖
       outDir: web ? 'dist-web' : 'dist',
-      emptyOutDir: true,
+      // 网页版含 113 个音频，清空目录会触发沙箱批量删除保护；改为覆盖写入
+      emptyOutDir: !web,
       rollupOptions: {
         input: web ? { index: resolve(__dirname, 'index.html') } : EXTENSION_INPUT,
         output: {

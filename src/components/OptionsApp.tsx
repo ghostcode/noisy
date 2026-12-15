@@ -22,15 +22,15 @@ export function OptionsApp() {
   return (
     <div data-theme={theme} className="app-shell min-h-dvh">
       <header className="border-b border-[var(--border)] bg-[var(--surface)]/70 backdrop-blur">
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-6 py-4">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 sm:py-4">
+          <div className="flex min-w-0 items-center gap-3">
             <BrandMark size={34} />
-            <div>
-              <h1 className="text-base font-semibold tracking-tight">noisy <span className="font-normal text-[var(--muted)]">/ 混音室</span></h1>
-              <p className="text-[11px] text-[var(--muted)]">把注意力交给你选择的声景</p>
+            <div className="min-w-0">
+              <h1 className="truncate text-base font-semibold tracking-tight">noisy <span className="font-normal text-[var(--muted)]">/ 混音室</span></h1>
+              <p className="truncate text-[11px] text-[var(--muted)]">把注意力交给你选择的声景</p>
             </div>
           </div>
-          <div className="flex items-center gap-5">
+          <div className="flex shrink-0 items-center gap-3 sm:gap-5">
             <ThemeSwitcher showLabel />
             {isExtension && (
               <a
@@ -44,8 +44,8 @@ export function OptionsApp() {
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-[1400px] grid-cols-[220px_minmax(0,1fr)_300px] gap-5 px-6 py-6">
-        <aside className="space-y-4">
+      <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-4 px-4 py-4 sm:gap-5 sm:px-6 sm:py-6 lg:grid-cols-[220px_minmax(0,1fr)_300px]">
+        <aside className="order-3 space-y-4 lg:order-1">
           <div>
             <h2 className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">快速进入</h2>
             <nav className="space-y-1">
@@ -79,12 +79,12 @@ export function OptionsApp() {
           )}
         </aside>
 
-        <main className="min-w-0 space-y-5">
-          <section className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5">
-            <div className="flex items-start justify-between gap-4">
+        <main className="order-1 min-w-0 space-y-4 sm:space-y-5 lg:order-2">
+          <section className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:rounded-3xl sm:p-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
               <div className="min-w-0">
                 <p className="text-[10px] uppercase tracking-[0.18em] text-[var(--muted)]">Now playing</p>
-                <h2 className="mt-1.5 truncate text-2xl font-semibold tracking-tight">
+                <h2 className="mt-1.5 truncate text-xl font-semibold tracking-tight sm:text-2xl">
                   {current?.combo.name ?? (activeCount ? '自由混音' : '选择一组声音开始')}
                 </h2>
                 <p className="mt-1 text-xs text-[var(--muted)]">
@@ -100,7 +100,7 @@ export function OptionsApp() {
           <SoundGrid variant="full" />
         </main>
 
-        <aside className="space-y-5">
+        <aside className="order-2 space-y-4 sm:space-y-5 lg:order-3">
           <TimerPanel variant="full" />
           <FavoritesPanel />
         </aside>
