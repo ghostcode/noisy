@@ -111,6 +111,32 @@ $env:SKIP_AUDIO=1; $env:VITE_AUDIO_BASE="https://cdn.example.com/audio"; npm run
 
 `VITE_AUDIO_BASE` 只影响网页版；扩展内始终通过 `chrome.runtime.getURL` 读取随包音频。
 
+### 单页宣传网站（中英文）
+
+`landing/` 是独立的中英文单页宣传站，纯静态、无构建、无依赖，可直接部署到 Vercel（与上面的应用部署是两个不同的项目）。
+
+```text
+landing/
+├── index.html          # 单页结构（中文为默认静态内容）
+├── styles.css          # 品牌墨绿极简样式、响应式、动效
+├── app.js              # zh/en 字典、语言切换、Web Audio 试听预览
+├── vercel.json         # 静态资源缓存头
+└── assets/             # brand.svg（品牌图标）、app-preview.png（应用界面截图）
+```
+
+- **双语**：`app.js` 内的 `I18N.zh` / `I18N.en` 字典覆盖 122 个 `data-i18n` 键；首访按 `navigator.language` 自动判定，切换结果存 `localStorage`，并同步 `<html lang>`、`<title>`、description 与 og 标签，无刷新切换。
+- **可分享的语言链接**：`?lang=zh` / `?lang=en` 覆盖本地偏好，切换语言时自动更新 URL 参数。
+- **试听预览**：声音库区块的「白 / 粉 / 棕噪音」由 Web Audio 实时合成（零资源、离线可用），仅作交互预览，页面已明确说明应用内是 113 种真实录音。
+- **网页版地址**：把已部署的网页应用地址填入 `landing/app.js` 顶部的 `CONFIG.appUrl`，Hero 与「网页版」卡片的按钮会自动指向它；留空时引导到本仓库的 Vercel 部署说明。
+
+**部署到 Vercel**：新建项目导入本仓库 → **Root Directory** 设为 `landing` → Framework Preset 选 `Other`，Build Command 与 Output Directory 留空 → Deploy。Vercel 会读取 `landing/vercel.json`，直接托管 `index.html`；`assets/` 走一年强缓存。也可用 CLI：
+
+```bash
+cd landing && vercel --prod
+```
+
+> 根目录的 `vercel.json` 属于**应用本体**（构建 `dist-web`）；Root Directory 设为 `landing` 时不会读到它。宣传站体积仅约 200KB，不受 Vercel Hobby 的 100MB CLI 源文件限制。
+
 ### 发布到 GitHub Release
 
 仓库自带 `.github/workflows/release.yml`：推送 `v*` tag 时自动在 `windows-latest` 上构建 NSIS 安装包并创建 Release。
@@ -170,7 +196,10 @@ npm run dev
 ├── index.html                  # 网页版入口
 ├── popup.html / options.html   # 扩展入口页面
 ├── offscreen.html              # 承载持续音频播放的 offscreen 文档
-├── vercel.json                 # Vercel 构建与缓存配置
+├── vercel.json                 # 应用本体：Vercel 构建与缓存配置
+├── landing/                    # 中英文单页宣传站（纯静态，独立部署到 Vercel）
+│   ├── index.html / styles.css / app.js / vercel.json
+│   └── assets/                 # 品牌图标与应用界面截图
 ├── .github/workflows/release.yml # 推 v* tag 自动打 NSIS 包并发布 Release
 ├── src-tauri/                  # Tauri 桌面客户端壳（Rust）
 │   ├── tauri.conf.json         # 窗口、打包、前端资源配置

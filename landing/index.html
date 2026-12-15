@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123E38">
+<meta name="description" content="Noisy 白噪音混音室：113 种真实环境录音，自由混音、场景播放列表与专注计时。Chrome 扩展、桌面客户端与网页版三形态，离线可用。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Noisy · 白噪音混音室">
+<meta property="og:description" content="113 种真实环境录音，调出属于你的专注背景音。">
+<meta property="og:image" content="assets/brand.svg">
+<link rel="icon" type="image/svg+xml" href="assets/brand.svg">
+<title>Noisy · 白噪音混音室</title>
+<script>
+(function () {
+  var l;
+  try { l = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+  if (l !== 'zh' && l !== 'en') { try { l = localStorage.getItem('noisy-landing-lang'); } catch (e) {} }
+  if (l !== 'zh' && l !== 'en') l = (navigator.language || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+  try { localStorage.setItem('noisy-landing-lang', l); } catch (e) {}
+  document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
+  document.documentElement.dataset.lang = l;
+  if (l === 'en') document.documentElement.classList.add('i18n-pending');
+  setTimeout(function () { document.documentElement.classList.remove('i18n-pending'); }, 1600);
+})();
+</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============ Nav ============ -->
+<header class="nav" id="top">
+  <div class="container nav-inner">
+    <a class="brand" href="#top" aria-label="Noisy">
+      <img src="assets/brand.svg" width="34" height="34" alt="">
+      <span class="brand-name">Noisy</span>
+      <span class="brand-sub" data-i18n="brand.sub">白噪音混音室</span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+      <a href="#features" data-i18n="nav.features">功能</a>
+      <a href="#sounds" data-i18n="nav.sounds">声音库</a>
+      <a href="#platforms" data-i18n="nav.platforms">获取方式</a>
+      <a href="#usecases" data-i18n="nav.usecases">使用场景</a>
+    </nav>
+    <div class="nav-actions">
+      <div class="lang-toggle" role="group" data-i18n-attr="aria-label:lang.aria">
+        <button type="button" data-lang="zh" class="lang-btn">中</button>
+        <button type="button" data-lang="en" class="lang-btn">EN</button>
+      </div>
+      <a class="btn btn-sm btn-dark nav-cta" href="#get" data-i18n="nav.get">免费获取</a>
+      <button class="nav-menu" type="button" id="navMenu" data-i18n-attr="aria-label:nav.menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ============ Hero ============ -->
+<section class="hero">
+  <div class="hero-bg" aria-hidden="true"><span class="ripple r1"></span><span class="ripple r2"></span><span class="ripple r3"></span></div>
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <div class="eyebrow eyebrow-light"><span class="dot"></span><span data-i18n="hero.badge">开源 · 完全离线可用</span></div>
+      <h1><span data-i18n="hero.title1">把世界的声音，</span><br><em data-i18n="hero.title2">调成你需要的样子。</em></h1>
+      <p class="hero-desc" data-i18n="hero.desc">113 种真实环境录音，自由叠加成属于你的白噪音。为专注、睡眠与写作，留一片刚好合适的背景音。</p>
+      <div class="hero-ctas">
+        <a id="heroPrimary" class="btn btn-light" href="https://github.com/ghostcode/noisy/releases/download/v1.0.0/Noisy_1.0.0_x64-setup.exe"><span data-i18n="hero.ctaPrimary">下载桌面客户端</span><span class="arrow">↓</span></a>
+        <a id="heroSecondary" class="btn btn-ghost-light" href="#platforms"><span data-i18n="hero.ctaSecondary">打开网页版</span><span class="arrow">↗</span></a>
+      </div>
+      <p class="hero-note" data-i18n="hero.note">Windows 安装包 · 约 121MB · 无需注册，安装即用</p>
+    </div>
+    <div class="hero-visual">
+      <div class="screen-glow" aria-hidden="true"></div>
+      <div class="screen">
+        <div class="screen-bar"><span></span><span></span><span></span><b>Noisy</b></div>
+        <img src="assets/app-preview.png" alt="Noisy app interface preview" width="1000" height="620">
+      </div>
+      <div class="float-card">
+        <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="float-text"><strong data-i18n="hero.floatTitle">正在播放</strong><small data-i18n="hero.floatText">雨声 + 篝火 + 溪流</small></span>
+      </div>
+      <p class="screen-caption" data-i18n="hero.caption">应用界面预览 · 网页版</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Stats ============ -->
+<section class="stats">
+  <div class="container stats-grid">
+    <div class="stat"><strong>113</strong><span data-i18n="stats.sounds">真实环境录音</span></div>
+    <div class="stat"><strong>8</strong><span data-i18n="stats.categories">声音分类</span></div>
+    <div class="stat"><strong>6 × 3</strong><span data-i18n="stats.scenes">场景预设混音</span></div>
+    <div class="stat"><strong>3</strong><span data-i18n="stats.platforms">使用形态</span></div>
+  </div>
+</section>
+
+<!-- ============ Features ============ -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow" data-i18n="features.eyebrow">核心能力</div>
+      <h2 data-i18n="features.title">为专注而设计，不打扰</h2>
+      <p data-i18n="features.desc">没有账号、没有推荐流、没有广告。打开，调好声音，然后忘掉它的存在。</p>
+    </div>
+    <div class="feature-grid">
+      <article class="feature-card reveal">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none"><path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 10v4M21 12h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+        <h3 data-i18n="f1.title">113 种真实录音</h3>
+        <p data-i18n="f1.desc">来自 XMSLEEP 开源声音库，按实测响度归一化，各声音音量平衡，不会忽大忽小。</p>
+        <span class="fnum">01</span>
+      </article>
+      <article class="feature-card reveal">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="9" cy="7" r="2.2" fill="currentColor"/><circle cx="16" cy="12" r="2.2" fill="currentColor"/><circle cx="11" cy="17" r="2.2" fill="currentColor"/></svg></div>
+        <h3 data-i18n="f2.title">自由混音</h3>
+        <p data-i18n="f2.desc">每层声音独立音量，配合主音量与 Oscillation 缓慢起伏，叠出任意层次的声场。</p>
+        <span class="fnum">02</span>
+      </article>
+      <article class="feature-card reveal">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M3 9h18M9 9v11" stroke="currentColor" stroke-width="1.7"/><path d="M13 13l4 2-4 2v-4z" fill="currentColor"/></svg></div>
+        <h3 data-i18n="f3.title">场景播放列表</h3>
+        <p data-i18n="f3.desc">深度专注、睡眠仪式、自然疗愈等 6 组场景，每组 3 个预设，一键替换整套混音。</p>
+        <span class="fnum">03</span>
+      </article>
+      <article class="feature-card reveal">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none"><path d="M2 12h2l2-5 3 12 3-16 3 13 2-4h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3 data-i18n="f4.title">实时频谱可视化</h3>
+        <p data-i18n="f4.desc">32 段频谱驱动 Canvas 波形，声音的起伏看得见，也随播放持续跳动。</p>
+        <span class="fnum">04</span>
+      </article>
+      <article class="feature-card reveal">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="13" r="8" stroke="currentColor" stroke-width="1.7"/><path d="M12 9v4l2.5 2M9 2h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+        <h3 data-i18n="f5.title">专注计时</h3>
+        <p data-i18n="f5.desc">专注 / 短休 / 长休番茄钟，结束前声音渐隐并播放提示音，不打断也不突然。</p>
+        <span class="fnum">05</span>
+      </article>
+      <article class="feature-card reveal">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 3.5v17a8.5 8.5 0 000-17z" fill="currentColor"/><circle cx="17.5" cy="8" r="1.6" fill="currentColor"/></svg></div>
+        <h3 data-i18n="f6.title">四套主题</h3>
+        <p data-i18n="f6.desc">苔绿、暮紫、海蓝、暖砂，中性克制的配色，长时间盯着也不累。</p>
+        <span class="fnum">06</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Sounds ============ -->
+<section class="section section-tint" id="sounds">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow" data-i18n="sounds.eyebrow">声音库</div>
+      <h2 data-i18n="sounds.title">从雨林到深夜列车</h2>
+      <p data-i18n="sounds.desc">8 大分类、113 种录音，按名称、英文名或分类即时筛选。每一条都是真实录下的环境声，而非合成音。</p>
+    </div>
+    <div class="cat-grid">
+      <div class="cat reveal"><span class="cat-count">15</span><h3 data-i18n="cat.nature">自然</h3><p data-i18n="cat.nature.ex">河流 · 海浪 · 篝火 · 森林</p></div>
+      <div class="cat reveal"><span class="cat-count">21</span><h3 data-i18n="cat.rain">雨声</h3><p data-i18n="cat.rain.ex">雷雨 · 屋檐 · 窗上细雨</p></div>
+      <div class="cat reveal"><span class="cat-count">16</span><h3 data-i18n="cat.animals">动物</h3><p data-i18n="cat.animals.ex">鸟鸣 · 夏夜虫声 · 鲸歌</p></div>
+      <div class="cat reveal"><span class="cat-count">7</span><h3 data-i18n="cat.city">城市</h3><p data-i18n="cat.city.ex">街道 · 人群 · 远方车流</p></div>
+      <div class="cat reveal"><span class="cat-count">17</span><h3 data-i18n="cat.places">场所</h3><p data-i18n="cat.places.ex">咖啡厅 · 图书馆 · 机场</p></div>
+      <div class="cat reveal"><span class="cat-count">6</span><h3 data-i18n="cat.transport">交通</h3><p data-i18n="cat.transport.ex">老式火车 · 列车 · 飞机</p></div>
+      <div class="cat reveal"><span class="cat-count">25</span><h3 data-i18n="cat.objects">物品</h3><p data-i18n="cat.objects.ex">风扇 · 时钟 · 键盘 · 壁炉</p></div>
+      <div class="cat reveal"><span class="cat-count">6</span><h3 data-i18n="cat.noise">噪音</h3><p data-i18n="cat.noise.ex">白 / 粉 / 棕噪音</p></div>
+    </div>
+
+    <div class="demo reveal">
+      <div class="demo-copy">
+        <div class="eyebrow" data-i18n="sounds.demoEyebrow">先听一下</div>
+        <h3 data-i18n="sounds.demoTitle">三种噪音，随手试试</h3>
+        <p data-i18n="sounds.demoDesc">下面是 Web Audio 实时合成的试听预览；应用内提供的是 113 种真实环境录音。</p>
+        <div class="demo-buttons">
+          <button type="button" class="demo-btn" data-noise="white"><span class="demo-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span data-i18n="demo.white">白噪音</span></button>
+          <button type="button" class="demo-btn" data-noise="pink"><span class="demo-bars pink" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span data-i18n="demo.pink">粉噪音</span></button>
+          <button type="button" class="demo-btn" data-noise="brown"><span class="demo-bars brown" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span data-i18n="demo.brown">棕噪音</span></button>
+        </div>
+        <p class="demo-hint" data-i18n="demo.hint">点击试听，再点一次停止 · 建议先调低系统音量</p>
+      </div>
+      <div class="demo-visual" aria-hidden="true"><div class="demo-orbit"></div><div class="demo-orbit d2"></div><div class="demo-orbit d3"></div><img src="assets/brand.svg" width="92" height="92" alt=""></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Platforms ============ -->
+<section class="section" id="platforms">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow" data-i18n="platforms.eyebrow">三种形态</div>
+      <h2 data-i18n="platforms.title">在哪都能听</h2>
+      <p data-i18n="platforms.desc">同一套代码、同一套混音引擎，只是运行的位置不同。选一个顺手的就行。</p>
+    </div>
+    <div class="platform-grid">
+      <article class="platform-card reveal">
+        <div class="p-tag" data-i18n="p.ext.tag">浏览器扩展</div>
+        <div class="p-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z" stroke="currentColor" stroke-width="1.7"/></svg></div>
+        <h3 data-i18n="p.ext.title">Chrome 扩展</h3>
+        <p data-i18n="p.ext.desc">音频随扩展本地打包，关掉弹出层也能继续播放，还有全局快捷键与工具栏倒计时。</p>
+        <ul>
+          <li data-i18n="p.ext.f1">113 种录音完全离线</li>
+          <li data-i18n="p.ext.f2">关闭窗口后继续播放</li>
+          <li data-i18n="p.ext.f3">系统通知与键盘快捷键</li>
+        </ul>
+        <a class="p-link" href="https://github.com/ghostcode/noisy" target="_blank" rel="noopener"><span data-i18n="p.ext.cta">从源码加载扩展</span><span>↗</span></a>
+      </article>
+      <article class="platform-card featured reveal">
+        <div class="p-tag" data-i18n="p.desktop.tag">推荐</div>
+        <div class="p-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="2.5" y="4" width="19" height="13" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+        <h3 data-i18n="p.desktop.title">桌面客户端</h3>
+        <p data-i18n="p.desktop.desc">Tauri 2 原生窗口，最小 400 × 600，窄屏自动切单栏。113 种录音随安装包打包，装完断网也能用。</p>
+        <ul>
+          <li data-i18n="p.desktop.f1">Windows NSIS 安装包</li>
+          <li data-i18n="p.desktop.f2">音频随包，完全离线</li>
+          <li data-i18n="p.desktop.f3">与网页版一致的完整界面</li>
+        </ul>
+        <a class="p-link" href="https://github.com/ghostcode/noisy/releases/download/v1.0.0/Noisy_1.0.0_x64-setup.exe"><span data-i18n="p.desktop.cta">下载 Windows 安装包</span><span>↓</span></a>
+      </article>
+      <article class="platform-card reveal">
+        <div class="p-tag" data-i18n="p.web.tag">最快上手</div>
+        <div class="p-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M3 9h18M6.5 6.5h.01M9.5 6.5h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+        <h3 data-i18n="p.web.title">网页版</h3>
+        <p data-i18n="p.web.desc">部署在 Vercel 等静态托管，浏览器打开即用，无需安装，音频在主线程播放。</p>
+        <ul>
+          <li data-i18n="p.web.f1">打开浏览器即可使用</li>
+          <li data-i18n="p.web.f2">状态保存在本地 localStorage</li>
+          <li data-i18n="p.web.f3">支持音频外置到 CDN</li>
+        </ul>
+        <a class="p-link" id="webLink" href="#platforms"><span data-i18n="p.web.cta">了解网页版部署</span><span>↗</span></a>
+      </article>
+    </div>
+
+    <div class="compare-wrap reveal">
+      <h3 class="compare-title" data-i18n="cmp.title">形态对比</h3>
+      <div class="table-scroll">
+        <table class="compare">
+          <thead><tr>
+            <th data-i18n="cmp.col1">形态</th>
+            <th data-i18n="cmp.col2">音频离线随包</th>
+            <th data-i18n="cmp.col3">关闭窗口后继续播放</th>
+            <th data-i18n="cmp.col4">快捷键 / 系统通知</th>
+          </tr></thead>
+          <tbody>
+            <tr><th data-i18n="p.ext.title">Chrome 扩展</th><td>✓</td><td>✓</td><td>✓</td></tr>
+            <tr><th data-i18n="p.desktop.title">桌面客户端</th><td>✓</td><td>—</td><td>—</td></tr>
+            <tr><th data-i18n="p.web.title">网页版</th><td>—</td><td>—</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Use cases ============ -->
+<section class="section section-dark" id="usecases">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow eyebrow-light" data-i18n="usecases.eyebrow">使用场景</div>
+      <h2 data-i18n="usecases.title">给每种需要安静的时刻</h2>
+      <p data-i18n="usecases.desc">不必每次从零开始调音量，选一个场景，剩下的交给声音。</p>
+    </div>
+    <div class="usecase-grid">
+      <div class="usecase reveal"><span class="uc-num">01</span><h3 data-i18n="uc1.title">深度专注</h3><p data-i18n="uc1.desc">雨声压住环境噪声，配合 25 分钟番茄钟，进入状态更快。</p><span class="uc-tag" data-i18n="uc1.tag">雨声 + 棕噪音</span></div>
+      <div class="usecase reveal"><span class="uc-num">02</span><h3 data-i18n="uc2.title">安然入睡</h3><p data-i18n="uc2.desc">低沉平缓的声场，渐隐后自动安静，不靠突然停止把你唤醒。</p><span class="uc-tag" data-i18n="uc2.tag">溪流 + 夜雨</span></div>
+      <div class="usecase reveal"><span class="uc-num">03</span><h3 data-i18n="uc3.title">写作心流</h3><p data-i18n="uc3.desc">咖啡厅与远处人声，恰到好处的「有人在，但没人打扰」。</p><span class="uc-tag" data-i18n="uc3.tag">咖啡厅 + 键盘</span></div>
+      <div class="usecase reveal"><span class="uc-num">04</span><h3 data-i18n="uc4.title">短暂重启</h3><p data-i18n="uc4.desc">长休时段换成自然音，让耳朵和注意力一起松一松。</p><span class="uc-tag" data-i18n="uc4.tag">森林 + 鸟鸣</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="cta" id="get">
+  <div class="container cta-inner reveal">
+    <img src="assets/brand.svg" class="cta-mark" width="64" height="64" alt="">
+    <h2 data-i18n="cta.title">现在，把噪声调成背景。</h2>
+    <p data-i18n="cta.desc">免费、开源、不收集任何用户数据。下载安装包，或直接看看代码。</p>
+    <div class="cta-buttons">
+      <a class="btn btn-dark" href="https://github.com/ghostcode/noisy/releases/download/v1.0.0/Noisy_1.0.0_x64-setup.exe"><span data-i18n="cta.primary">下载 Windows 安装包</span><span class="arrow">↓</span></a>
+      <a class="btn btn-outline" href="https://github.com/ghostcode/noisy/releases/tag/v1.0.0" target="_blank" rel="noopener"><span data-i18n="cta.secondary">查看 GitHub Release</span><span class="arrow">↗</span></a>
+    </div>
+    <p class="cta-note" data-i18n="cta.opensource">开源项目 · 音频来自 XMSLEEP · 113 种录音随包离线可用</p>
+  </div>
+</section>
+</main>
+
+<!-- ============ Footer ============ -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <div class="brand"><img src="assets/brand.svg" width="30" height="30" alt=""><span class="brand-name">Noisy</span></div>
+      <p data-i18n="footer.tagline">白噪音混音室 · 113 种真实环境录音</p>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="footer.product">产品</h4>
+      <a href="#features" data-i18n="nav.features">功能</a>
+      <a href="#sounds" data-i18n="nav.sounds">声音库</a>
+      <a href="#platforms" data-i18n="nav.platforms">获取方式</a>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="footer.links">链接</h4>
+      <a href="https://github.com/ghostcode/noisy" target="_blank" rel="noopener" data-i18n="footer.repo">GitHub 仓库</a>
+      <a href="https://github.com/ghostcode/noisy/releases/tag/v1.0.0" target="_blank" rel="noopener" data-i18n="footer.release">Release 下载</a>
+      <a href="https://github.com/Tosencen/XMSLEEP" target="_blank" rel="noopener" data-i18n="footer.source">XMSLEEP 声音库</a>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span data-i18n="footer.rights">音频遵循 MIT / CC0 / Pixabay Content License 等开源许可</span>
+    <span data-i18n="footer.made">React 19 · Tauri 2 · Web Audio</span>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
