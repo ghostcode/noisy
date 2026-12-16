@@ -69,7 +69,8 @@ npm run build:desktop  # 打安装包（exe / msi / dmg / AppImage 视平台而�
 - 产物在 `src-tauri/target/release/bundle/`：Windows 为 `.msi` 与 `.exe` 安装器，macOS 为 `.dmg` / `.app`，Linux 为 `.deb` / `.AppImage`。
 - 因含约 120MB 音频，安装包体积较大；这是离线可用的代价。若想减小体积，可先把音频外置到 CDN，再构建客户端（客户端会按需从网络加载）。
 - 默认 `targets: "all"`，Windows 会同时产出 MSI 和 NSIS 安装包。若 MSI 打包因 WiX 下载失败（网络问题），可用 `npm run build:desktop:nsis` 只打 NSIS 的 `setup.exe`。
-- 实测产物：`Noisy_1.0.0_x64-setup.exe`（约 121MB），安装/运行后界面与网页版一致，音频随包离线可用。
+- 实测产物：`Noisy_1.0.0_x64-setup.exe`（约 121MB），文件名带版本号；安装/运行后界面与网页版一致，音频随包离线可用。
+- 版本号展示：构建时由 `vite.config.ts` 从 `package.json` 注入 `__APP_VERSION__`，应用页头标题旁显示 `v1.0.0` 徽章（扩展 / 网页版 / 桌面端一致）；桌面端窗口标题由 `src-tauri/src/lib.rs` 读取 `Cargo.toml` 版本设为 `Noisy v1.0.0 - 白噪音混音室`，`src/lib/desktop.ts` 在页面加载后再同步一次作为兜底（网页 / 扩展环境自动跳过）。
 - 客户端与安装器图标：源文件为 `src-tauri/icons/icon-source.svg`（与界面 BrandMark 同一套「五根声波柱」符号，渐变墨绿底 + 声场涟漪 + 高光柱体）；改完源文件后用无头 Chrome 渲染出 `icon-source.png`（1024×1024，透明底），再执行 `npx tauri icon src-tauri/icons/icon-source.png -o src-tauri/icons` 重新生成 ico/icns 全套尺寸。`bundle.windows.nsis.installerIcon` 与 `uninstallerIcon` 均指向 `icons/icon.ico`，安装包与卸载程序使用同一图标。
 - 安装向导配图：`src-tauri/installer/sidebar.bmp`（164×314，欢迎页/完成页左侧品牌图）与 `header.bmp`（150×57，安装步骤/卸载页顶部横条）由同目录 `sidebar.html` / `header.html` 渲染并转 24 位 BMP 得到，`tauri.conf.json` 的 `headerImage`、`uninstallerHeaderImage`、`sidebarImage` 已引用。安装器窗口与标题栏图标同样取自 `icons/icon.ico`。
 
@@ -127,6 +128,7 @@ landing/
 - **双语**：`app.js` 内的 `I18N.zh` / `I18N.en` 字典覆盖页面全部 `data-i18n` 键；**默认显示中文**（不跟随浏览器语言），语言偏好只读写 `localStorage` 的 `noisy-landing-lang`，切换时不改写地址栏 URL；并同步 `<html lang>`、`<title>`、description 与 og 标签，无刷新切换。
 - **试听预览**：声音库区块的「白 / 粉 / 棕噪音」由 Web Audio 实时合成（零资源、离线可用），仅作交互预览，页面已明确说明应用内是 113 种真实录音。
 - **网页版地址**：`landing/app.js` 顶部的 `CONFIG.appUrl` 已设为 `https://noisy.zhuxinyong.com`，Hero 次按钮与「网页版」卡片均指向该应用；若换成自己的域名，改这一处即可。留空时按钮会引导到本仓库的 Vercel 部署说明。
+- **下载链接永远最新**：桌面端直链统一为 `https://github.com/ghostcode/noisy/releases/latest/download/Noisy_x64-setup.exe`（固定文件名别名，由 Release workflow 随每次发版自动上传），Release 页面链接为 `https://github.com/ghostcode/noisy/releases/latest`；以后升级版本无需改动宣传站。
 
 **部署到 Vercel**：新建项目导入本仓库 → **Root Directory** 设为 `landing` → Framework Preset 选 `Other`，Build Command 与 Output Directory 留空 → Deploy。Vercel 会读取 `landing/vercel.json`，直接托管 `index.html`；`assets/` 走一年强缓存。也可用 CLI：
 
@@ -140,6 +142,8 @@ cd landing && vercel --prod
 
 仓库自带 `.github/workflows/release.yml`：推送 `v*` tag 时自动在 `windows-latest` 上构建 NSIS 安装包并创建 Release。
 
+发版前把版本号同步改到 4 个文件：`package.json`、`src-tauri/tauri.conf.json`、`src-tauri/Cargo.toml`、`public/manifest.json`，再打并推送 `vX.Y.Z` tag：
+
 ```bash
 git tag -a v1.0.0 -m "Noisy 1.0.0"
 git push origin v1.0.0
@@ -149,13 +153,16 @@ git push origin v1.0.0
 
 | 环节 | 说明 |
 | --- | --- |
-| 版本校验 | 校验 tag（`vX.Y.Z`）与 `tauri.conf.json`、`package.json`、`Cargo.toml` 的 `version` 一致，不一致直接失败 |
+| 版本校验 | 校验 tag（`vX.Y.Z`）与 `tauri.conf.json`、`package.json`、`Cargo.toml`、`public/manifest.json` 的 `version` 一致，不一致直接失败 |
 | 依赖 | `npm ci`（Node 22）、`dtolnay/rust-toolchain@stable`、`Swatinem/rust-cache` 缓存 `src-tauri/target` |
 | 音频 | 校验 `public/audio` 有 113 个 ogg；CI **不能**设置 `SKIP_AUDIO` / `VITE_AUDIO_BASE`，否则安装包无声音 |
 | 构建 | `npm run build:desktop:nsis`，由 `beforeBuildCommand` 自动执行 `npm run build:web`；`--bundles nsis` 避开 MSI 的 WiX 下载 |
-| 上传 | `softprops/action-gh-release` 上传 `*.exe` 与 `*.sha256`，自动生成 release notes（需 `permissions: contents: write`） |
+| 产物 | 版本化安装包 `Noisy_<版本>_x64-setup.exe` + `.sha256`；同时复制一份固定名别名 `Noisy_x64-setup.exe` + `.sha256`，供 `/releases/latest/download/Noisy_x64-setup.exe` 永久指向最新版 |
+| 上传 | `softprops/action-gh-release` 上传上述 `*.exe` 与 `*.sha256`，自动生成 release notes（需 `permissions: contents: write`） |
 
 > 安装包约 121MB，**不要提交进仓库**（git 单文件上限 100MB）；Release asset 上限 2GB。安装包未做代码签名，用户首次运行会遇到 Windows SmartScreen 提示。
+>
+> 历史版本若缺少固定名别名（`Noisy_x64-setup.exe`），可在 Actions 页手动运行 **Backfill latest installer alias**（`.github/workflows/alias-release-asset.yml`），填入 tag 即可把该版本安装包复制一份为别名上传，无需重新构建。
 
 ### 开发模式
 

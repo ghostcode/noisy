@@ -37,9 +37,10 @@ jobs:
           $tauri = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
           $pkg = (Get-Content package.json -Raw | ConvertFrom-Json).version
           $cargo = (Select-String -Path src-tauri/Cargo.toml -Pattern '^version = "(.+)"').Matches.Groups[1].Value
-          Write-Output "tag=$tag  tauri=$tauri  package=$pkg  cargo=$cargo"
-          if ($ver -ne $tauri -or $ver -ne $pkg -or $ver -ne $cargo) {
-            throw "版本号不一致：请先同步 tauri.conf.json / package.json / Cargo.toml 的 version 后再打 tag"
+          $manifest = (Get-Content public/manifest.json -Raw | ConvertFrom-Json).version
+          Write-Output "tag=$tag  tauri=$tauri  package=$pkg  cargo=$cargo  manifest=$manifest"
+          if ($ver -ne $tauri -or $ver -ne $pkg -or $ver -ne $cargo -or $ver -ne $manifest) {
+            throw "版本号不一致：请先同步 tauri.conf.json / package.json / Cargo.toml / public/manifest.json 的 version 后再打 tag"
           }
 
       - name: Setup Node.js
@@ -77,13 +78,24 @@ jobs:
         shell: pwsh
         run: |
           $dir = 'src-tauri/target/release/bundle/nsis'
-          $exe = Get-ChildItem $dir -Filter *.exe | Select-Object -First 1
+          $ver = $env:RELEASE_TAG.TrimStart('v')
+          # 优先取带版本号的安装包，避免重跑时误取固定名别名
+          $exe = Get-ChildItem $dir -Filter "*_${ver}_x64-setup.exe" | Select-Object -First 1
+          if (-not $exe) { $exe = Get-ChildItem $dir -Filter *.exe | Select-Object -First 1 }
           if (-not $exe) { throw "未找到 NSIS 安装包" }
           $hash = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
           Set-Content -Path (Join-Path $dir "$($exe.Name).sha256") -Value "$hash  $($exe.Name)" -Encoding utf8 -NoNewline
           Write-Output "artifact : $($exe.FullName)"
           Write-Output "size     : $([math]::Round($exe.Length / 1MB, 2)) MiB"
           Write-Output "sha256   : $hash"
+
+          # 固定文件名别名：支持 /releases/latest/download/Noisy_x64-setup.exe 永远下载最新版
+          $alias = Join-Path $dir 'Noisy_x64-setup.exe'
+          Copy-Item $exe.FullName $alias -Force
+          $aliasHash = (Get-FileHash $alias -Algorithm SHA256).Hash.ToLower()
+          if ($aliasHash -ne $hash) { throw "别名文件校验和不一致" }
+          Set-Content -Path (Join-Path $dir 'Noisy_x64-setup.exe.sha256') -Value "$aliasHash  Noisy_x64-setup.exe" -Encoding utf8 -NoNewline
+          Write-Output "alias    : $alias (same sha256)"
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -97,9 +109,11 @@ jobs:
           body: |
             ## 下载
             - **Windows**：`Noisy_<版本>_x64-setup.exe`（NSIS 安装包，约 121MB）
+            - **固定最新链接**：`https://github.com/ghostcode/noisy/releases/latest/download/Noisy_x64-setup.exe`（始终指向最新版本）
             - 同目录 `.sha256` 为校验和文件，可用 `Get-FileHash` 或 `sha256sum -c` 校验。
 
             ## 说明
+            - 安装包、应用内与窗口标题均显示版本号（本版本为 `${{ env.RELEASE_TAG }}`）。
             - 113 种真实环境录音随包离线打包，安装后无需联网、无需 CDN。
             - 自由混音、场景播放列表、收藏与专注计时；窗口默认 1280×880，最小 400×600。
             - 首次运行可能被 Windows SmartScreen 拦截（安装包未做代码签名），选择「仍要运行」即可。

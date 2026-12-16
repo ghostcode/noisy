@@ -1,8 +1,12 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { rm } from 'node:fs/promises'
+
+/** 版本号单一来源：package.json（发版时与 tauri.conf.json / Cargo.toml / manifest.json 保持一致） */
+const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf-8')) as { version: string }
 
 /** Chrome 扩展（MV3）多入口 */
 const EXTENSION_INPUT = {
@@ -34,6 +38,10 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
+    // 构建时注入应用版本号，扩展 / 网页版 / 桌面端三形态统一读取 __APP_VERSION__
+    define: {
+      __APP_VERSION__: JSON.stringify(pkg.version),
+    },
     plugins: web ? [react(), tailwindcss(), webCleanup] : [react(), tailwindcss()],
     build: {
       target: 'es2022',

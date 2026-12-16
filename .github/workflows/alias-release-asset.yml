@@ -1,0 +1,45 @@
+name: Backfill latest installer alias
+
+# 给已有 Release 补传固定文件名别名 Noisy_x64-setup.exe，
+# 让 /releases/latest/download/Noisy_x64-setup.exe 能下载到该版本，无需重新构建。
+# 日常发版由 release.yml 自动生成别名，此工作流只用于历史版本回填。
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '已有 Release 的 tag（例如 v1.0.0）'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  backfill:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Copy versioned installer to fixed alias asset
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          REPO: ${{ github.repository }}
+        run: |
+          $ver = $TAG.TrimStart('v')
+          $name = "Noisy_${ver}_x64-setup.exe"
+          $work = Join-Path $env:RUNNER_TEMP 'alias'
+          New-Item -ItemType Directory -Path $work -Force | Out-Null
+
+          gh release download $TAG --repo $REPO --pattern $name --dir $work --clobber
+          $src = Join-Path $work $name
+          if (-not (Test-Path $src)) { throw "Release $TAG 中未找到 $name" }
+
+          $alias = Join-Path $work 'Noisy_x64-setup.exe'
+          Copy-Item $src $alias -Force
+          $hash = (Get-FileHash $alias -Algorithm SHA256).Hash.ToLower()
+          Set-Content -Path (Join-Path $work 'Noisy_x64-setup.exe.sha256') -Value "$hash  Noisy_x64-setup.exe" -Encoding utf8 -NoNewline
+
+          gh release upload $TAG --repo $REPO --clobber $alias (Join-Path $work 'Noisy_x64-setup.exe.sha256')
+          Write-Output "alias uploaded for $TAG (sha256 $hash)"

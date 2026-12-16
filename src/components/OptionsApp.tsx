@@ -26,7 +26,15 @@ export function OptionsApp() {
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <BrandMark size={34} />
             <div className="min-w-0">
-              <h1 className="truncate text-base font-semibold tracking-tight">noisy <span className="font-normal text-[var(--muted)]">/ 混音室</span></h1>
+              <div className="flex min-w-0 items-center gap-2">
+                <h1 className="truncate text-base font-semibold tracking-tight">noisy <span className="font-normal text-[var(--muted)]">/ 混音室</span></h1>
+                <span
+                  className="shrink-0 rounded-full border border-[var(--border)] px-1.5 py-0.5 text-[10px] font-medium leading-none text-[var(--muted)]"
+                  title="当前版本"
+                >
+                  v{__APP_VERSION__}
+                </span>
+              </div>
               <p className="truncate text-[11px] text-[var(--muted)]">把注意力交给你选择的声景</p>
             </div>
           </div>

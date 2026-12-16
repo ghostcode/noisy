@@ -1,6 +1,6 @@
 [package]
 name = "noisy-app"
-version = "1.0.0"
+version = "1.0.1"
 description = "Noisy - 113 种真实录音的白噪音混音室"
 authors = ["Noisy"]
 edition = "2021"
